@@ -14,9 +14,13 @@ if (!function_exists('get_error')) {
     function get_error($errors, $field)
     {
         $field = str_replace(array('[', ']'), '', $field);
-        $helpBlock = (isset($errors) && $errors->count()) ? '<div class="text-sm text-danger mt-2">' . $errors->first($field) . '</div>' : '';
+        if (!isset($errors) || !$errors->has($field)) {
+            return '';
+        }
 
-        return $helpBlock;
+        return '<div class="site-field-error" data-notice-type="error" data-nosnippet>'
+            . '<i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>'
+            . '<span>' . e($errors->first($field)) . '</span></div>';
     }
 }
 

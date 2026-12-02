@@ -46,41 +46,38 @@ class UserService extends BaseService
         return $data;
     }
 
-    public function updateUser($request)
+    public function updateUser(array $data): bool
     {
-        $data = $request->except("_token");
-        $id   = get_user_id();
+        $user = get_user();
 
-        if ($request->has("logo")) {
-            $data["logo"] = FileUploaderService::getInstance()
-                                ->uploadOnlyFile($request->logo)
-                                ->getUrlFileUpload()["data"];
+        if (isset($data['logo'])) {
+            $logo = FileUploaderService::getInstance()->uploadOnlyFile($data['logo'])->getUrlFileUpload()['data'];
+            if (!$logo) {
+                return false;
+            }
+            $data['logo'] = $logo;
+        } else {
+            unset($data['logo']);
         }
-        $data["updated_at"] = now()->toDateTimeString();
+        $data['updated_at'] = now();
 
-        $status = DB::table("users")
-            ->where("id", $id)
-            ->update($data);
+        $query = DB::table('users')->where('id', $user->id);
+        if (isset($data['email'])) {
+            return $query->where('password', $user->password)->update($data) > 0;
+        }
 
-        return $status;
+        $query->update($data);
+
+        return true;
     }
 
-    public function updatePassword($request)
+    public function updatePassword(string $newPassword): bool
     {
-        $user        = get_user();
-        $oldPassword = $request->old_password ?? "";
-        $newPassword = $request->new_password ?? "";
-        // $newPasswordAgain = $request->new_password_again ?? "";
+        $user = get_user();
 
-
-        if (!Hash::check($oldPassword, $user->password)) {
-            return false;
-        }
-
-        $dataPassword["password"] = bcrypt($newPassword);
-
-        return DB::table("users")
-            ->where("id", $user->id)
-            ->update($dataPassword);
+        return DB::table('users')
+            ->where('id', $user->id)
+            ->where('password', $user->password)
+            ->update(['password' => Hash::make($newPassword)]) > 0;
     }
 }

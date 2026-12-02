@@ -1,90 +1,57 @@
-@extends("sell::layouts.master")
+@extends('sell::layouts.matches')
 
-@section("css")
-    <style>
-        .border-left {
-            border-color: #ff6e4e !important;
-        }
+@php
+    $seasonLabel = $scheduleData['seasonLabel'];
+    $tournament = $scheduleData['tournament'];
+    $matchHeading = site_t('Lịch thi đấu');
+    $matchIntro = site_t('Theo dõi các trận sắp tới của Thép Xanh Nam Định FC.');
+    $matchPageTitle = site_t('Lịch thi đấu V.League') . ($seasonLabel ? ' ' . $seasonLabel : '');
+    $matchDescription = site_t('Lịch thi đấu Thép Xanh Nam Định mùa :season. Xem ngày giờ, đối thủ và sân vận động của các trận sắp tới tại V.League 1.', ['season' => $seasonLabel]);
+    $matchCanonical = route('get.match.schedule', $venue ? ['venue' => $venue] : []);
+    $matchNoIndex = $venue !== null;
+    $matchSource = $scheduleData['source'];
+@endphp
 
-        .img-radius-top {
-            height: 480px;
-            object-fit: cover;
-            object-position: center center;
-            border-radius: 180px 180px 10px 10px;
-        }
-    </style>
-@stop
-
-@section("content")
-    <div class="container mt-5">
-        <div class="row mb-4">
-            <div class="col-lg-4 col-md-4">
-                <a href="{{ route("get.match.schedule") }}"
-                   class="{{ $position == "schedule" ? "btn btn-primary-web" : "btn btn-light" }} w-100">
-                    Lịch thi đấu
-                </a>
+@section('match_content')
+    <section aria-labelledby="schedule-list-title">
+        <div class="club-matches-toolbar">
+            <div>
+                <h2 id="schedule-list-title">{{ site_t('Các trận sắp tới') }}</h2>
+                <p>{{ $tournament['name'] }}</p>
             </div>
-            <div class="col-lg-4 col-md-4">
-                <a href="{{ route("get.match.result") }}"
-                   class="{{ $position == "result" ? "btn btn-primary-web" : "btn btn-light" }} w-100">
-                    Kết quả</a>
-            </div>
-            <div class="col-lg-4 col-md-4">
-                <a href="{{ route("get.match.rank") }}"
-                   class="{{ $position == "rank" ? "btn btn-primary-web" : "btn btn-light" }} w-100">
-                    Bảng xếp hạng</a>
-            </div>
+            @if($scheduleData['matches'])
+                @include('sell::pages.partials.match-venue-filter', [
+                    'filterRoute' => 'get.match.schedule',
+                    'filterQuery' => [],
+                ])
+            @endif
         </div>
-        @if(empty($items))
-            <div class="">Đang cập nhật dữ liệu</div>
+
+        @if($matches)
+            <ol class="club-matches-list">
+                @foreach($matches as $match)
+                    <li>
+                        @include('sell::pages.partials.match-card', [
+                            'isResult' => false,
+                            'featured' => $loop->first,
+                            'tournamentName' => $tournament['name'],
+                        ])
+                    </li>
+                @endforeach
+            </ol>
+        @elseif(!$scheduleData['available'])
+            @include('sell::pages.partials.match-empty', [
+                'emptyIcon' => 'fa-solid fa-circle-exclamation',
+                'emptyTitle' => site_t('Tạm thời chưa tải được lịch thi đấu'),
+                'emptyMessage' => site_t('Vui lòng quay lại sau để xem lịch thi đấu mới nhất.'),
+            ])
         @else
-            @foreach($items as $item)
-                <div class="mb-3 bg-white shadow">
-                    <div class="row">
-                        <div class="col-lg-4 border-right">
-                            <div class="p-3">
-                                <div class="d-flex flex-column justify-content-center align-items-center">
-                                    <div class="mt-2">
-                                        <!-- Hiển thị tên giải đấu ở đây -->
-                                        <span>{{ $item["league"] }}</span>
-                                    </div>
-                                    <div class="mt-2">
-                                        <span>{{ \Carbon\Carbon::parse($item["date"])->format('d-m-Y H:i') }}</span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-lg-8">
-                            <div class="p-3">
-                                <div class="row">
-                                    <div class="col-4">
-                                        <div class="d-flex align-items-center justify-content-end mt-3">
-                                            <span>{{ $item["home_team"]["name"] }}</span>
-                                            <img style="width: 20px"
-                                                 src="{{ $item["home_team"]["image"] }}"
-                                                 alt="" class="ms-2">
-                                        </div>
-                                    </div>
-                                    <div class="col-4">
-                                        <div class="d-flex justify-content-center mt-3">
-                                            <span class="me-3 ms-3 pt-1 pb-1 ps-3 pe-3"
-                                                  style="background-color: rgba(180,172,206,.28); color: #472f92">-</span>
-                                        </div>
-                                    </div>
-                                    <div class="col-4">
-                                        <div class="d-flex align-items-center mt-3">
-                                            <img style="width: 20px"
-                                                 src="{{ $item["away_team"]["image"] }}"
-                                                 alt="">
-                                            <span class="ms-2">{{ $item["away_team"]["name"] }}</span>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            @endforeach
+            @include('sell::pages.partials.match-empty', [
+                'emptyIcon' => 'fa-regular fa-calendar-days',
+                'emptyTitle' => $venue ? site_t('Không có trận phù hợp') : site_t('Chưa có lịch thi đấu mới'),
+                'emptyMessage' => $venue ? site_t('Hãy chọn sân đấu khác để xem thêm trận.') : site_t('Lịch các trận sắp tới sẽ được hiển thị khi có thông tin.'),
+                'resetUrl' => $venue ? route('get.match.schedule') : null,
+            ])
         @endif
-    </div>
-@stop
+    </section>
+@endsection

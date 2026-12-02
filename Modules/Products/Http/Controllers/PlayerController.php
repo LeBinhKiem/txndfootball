@@ -82,9 +82,9 @@ class PlayerController extends Controller
         $status = $this->playerService->insert($data);
 
         if ($status) {
-            toastr()->success("Thêm mới thành công", "Thành công");
+            toastr()->success('Đã thêm cầu thủ.');
         } else {
-            toastr()->error("Thêm mới thất bại", "Thất bại");
+            toastr()->error('Không thể thêm cầu thủ. Vui lòng thử lại.');
         }
 
         if ($request->rdo_option == 1) {
@@ -111,9 +111,9 @@ class PlayerController extends Controller
         $status = $this->playerService->updateByID($id, $data);
 
         if ($status) {
-            toastr()->success("Cập nhật thành công", "Thành công");
+            toastr()->success('Đã cập nhật cầu thủ.');
         } else {
-            toastr()->error("Cập nhật thất bại", "Thất bại");
+            toastr()->error('Không thể cập nhật cầu thủ. Vui lòng thử lại.');
         }
 
         if ($request->rdo_option == 1) {
@@ -136,9 +136,9 @@ class PlayerController extends Controller
         $status = $this->playerService->deleteByID($id);
 
         if ($status) {
-            toastr()->success("Xóa thành công", "Thành công");
+            toastr()->success('Đã xóa cầu thủ.');
         } else {
-            toastr()->error("Xóa thất bại", "Thất bại");
+            toastr()->error('Không thể xóa cầu thủ. Vui lòng thử lại.');
         }
 
         return redirect()->back();

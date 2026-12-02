@@ -28,9 +28,9 @@ if (!function_exists('create_date_by_month_year')) {
 if (!function_exists('calculate_time')) {
     function calculate_time($time)
     {
-        $carbon = \Illuminate\Support\Carbon::parse($time);
+        $carbon = \Illuminate\Support\Carbon::parse($time)->locale(app()->getLocale());
         if ($carbon->diffInSeconds() < 60) {
-            return 'vừa xong';
+            return site_t('vừa xong');
         }
         $timeString = str_replace("tới", "trước", $carbon->diffForHumans());
 
@@ -44,9 +44,9 @@ if (!function_exists('calculate_time_for_read')) {
         $readingSecond = ceil($wordCount / 5);
 
         if ($readingSecond <= 60) {
-            $time = $readingSecond . " giây";
+            $time = site_t(':seconds giây đọc', ['seconds' => $readingSecond]);
         } else {
-            $time = ceil($readingSecond / 60) . " phút";
+            $time = site_t(':minutes phút đọc', ['minutes' => ceil($readingSecond / 60)]);
         }
 
         return $time;

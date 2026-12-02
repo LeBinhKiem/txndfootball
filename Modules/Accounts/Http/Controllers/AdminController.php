@@ -135,12 +135,14 @@ class AdminController extends Controller
         $update = $this->adminService->updateByID($id, $data);
 
         if (!$update) {
-            return $this->reponseError("Cập nhật thông tin thất bại");
+            return $this->reponseError('Không thể lưu thông tin tài khoản. Vui lòng thử lại.');
         }
 
         $data["urlReload"] = route("get.admin.setting", ["tab" => "infor"]);
 
-        return $this->reponseSucess("Cập nhật thông tin thành công", $data);
+        $message = 'Đã cập nhật thông tin tài khoản.';
+        toastr()->success($message);
+        return $this->reponseSucess($message, $data);
     }
 
     public function updateLogo(Request $request)
@@ -213,11 +215,11 @@ class AdminController extends Controller
         $newPasswordAgain = $request->new_password_again ?? "";
 
         if ($newPassword != $newPasswordAgain) {
-            return $this->reponseError("Mật khẩu mới phải trùng nhập lại mật khẩu");
+            return $this->reponseError('Mật khẩu mới và mật khẩu xác nhận phải giống nhau.');
         }
 
         if (!Hash::check($oldPassword, $admin->password)) {
-            return $this->reponseError("Thay đổi mật khẩu thất bại");
+            return $this->reponseError('Mật khẩu hiện tại không chính xác.');
         }
 
         $dataPassword["password"] = bcrypt($newPassword);
@@ -225,11 +227,13 @@ class AdminController extends Controller
         $update = $this->adminService->updateByID($admin->id, $dataPassword);
 
         if (!$update) {
-            return $this->reponseError("Thay đổi mật khẩu thất bại");
+            return $this->reponseError('Không thể đổi mật khẩu. Vui lòng thử lại.');
         }
 
         $data["urlReload"] = route("get.admin.setting", ["tab" => "infor"]);
 
-        return $this->reponseSucess("Thay đổi mật khẩu thành công", $data);
+        $message = 'Đã đổi mật khẩu.';
+        toastr()->success($message);
+        return $this->reponseSucess($message, $data);
     }
 }

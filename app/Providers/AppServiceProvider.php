@@ -2,8 +2,10 @@
 
 namespace App\Providers;
 
+use App\Support\SiteLocale;
 use Dinhthang\GoogleDriveUpload\GoogleDriveUploadServiceProvider;
 use Illuminate\Pagination\Paginator;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -15,7 +17,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register()
     {
-        //
+        // The shared storefront and admin layouts render the flash messages.
+        config(['flasher.auto_render' => false, 'flasher.auto_translate' => false]);
     }
 
     /**
@@ -27,5 +30,6 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->register(GoogleDriveUploadServiceProvider::class);
         Paginator::useBootstrap();
+        URL::formatPathUsing(\Closure::fromCallable([SiteLocale::class, 'formatRoutePath']));
     }
 }

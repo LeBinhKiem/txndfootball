@@ -1,137 +1,118 @@
-@extends("sell::layouts.master")
-@section("css")
-    <style>
-        .border-left {
-            border-color: #ff6e4e !important;
-        }
+@extends('sell::layouts.matches')
 
-        .img-radius-top {
-            height: 480px;
-            object-fit: cover;
-            object-position: center center;
-            border-radius: 180px 180px 10px 10px;
-        }
+@php
+    $tournament = $rankData['tournament'];
+    $seasonLabel = $tournament['label'];
+    $standings = $rankData['standings'];
+    $matchHeading = site_t('Bảng xếp hạng V.League 1');
+    $matchIntro = site_t('Theo dõi vị trí của Thép Xanh Nam Định và các đội bóng tại V.League 1.');
+    $matchPageTitle = $matchHeading . ($seasonLabel ? ' ' . $seasonLabel : '');
+    $matchDescription = site_t('Bảng xếp hạng V.League 1 mùa :season. Xem vị trí, điểm số, hiệu số và phong độ của Thép Xanh Nam Định cùng các đội bóng.', ['season' => $seasonLabel]);
+    $matchCanonical = route('get.match.rank', $selectedSeasonId === $defaultSeasonId ? [] : ['season' => $selectedSeasonId]);
+    $matchSource = $rankData['source'];
+    $pickerOptions = [];
+    foreach ($seasons as $season) {
+        $pickerOptions[] = [
+            'url' => route('get.match.rank', $season['id'] === $defaultSeasonId ? [] : ['season' => $season['id']]),
+            'label' => $season['label'] ?: ($season['nameShort'] ?: $season['name']),
+            'selected' => $season['id'] === $selectedSeasonId,
+        ];
+    }
+    $statistics = [
+        'played' => [site_t('Trận'), site_t('Số trận đã đấu')],
+        'won' => [site_t('T'), site_t('Thắng')],
+        'drawn' => [site_t('H'), site_t('Hòa')],
+        'lost' => [site_t('B'), site_t('Thua')],
+        'goalsFor' => [site_t('BT'), site_t('Bàn thắng')],
+        'goalsAgainst' => [site_t('BB'), site_t('Bàn bại')],
+        'goalDifference' => [site_t('HS'), site_t('Hiệu số bàn thắng bại')],
+    ];
+    $formLabels = ['T' => site_t('Thắng'), 'H' => site_t('Hòa'), 'B' => site_t('Thua')];
+    $formCodes = ['W' => 'T', 'D' => 'H', 'L' => 'B'];
+@endphp
 
-        .table thead th {
-            border-bottom: white 1px solid;
-            border-top: none;
-        }
-
-    </style>
-@stop
-@section("content")
-    <div class="container mt-5">
-        <div class="row mb-4">
-            <div class="col-lg-4 col-md-4">
-                <a href="{{ route("get.match.schedule") }}"
-                   class="{{ $position == "schedule" ? "btn btn-primary-web" : "btn btn-light" }} w-100">
-                    Lịch thi đấu
-                </a>
+@section('match_content')
+    <section aria-labelledby="rank-list-title">
+        <div class="club-matches-toolbar">
+            <div class="club-standings-competition">
+                @if($tournament['logo'])
+                    <img src="{{ $tournament['logo'] }}" alt="" width="56" height="52" decoding="async">
+                @endif
+                <div>
+                    <h2 id="rank-list-title">{{ $tournament['name'] ?: 'V.League 1' }}</h2>
+                    @if($seasonLabel)<p>{{ site_t('Mùa giải') }} {{ $seasonLabel }}</p>@endif
+                </div>
             </div>
-            <div class="col-lg-4 col-md-4">
-                <a href="{{ route("get.match.result") }}"
-                   class="{{ $position == "result" ? "btn btn-primary-web" : "btn btn-light" }} w-100">
-                    Kết quả</a>
-            </div>
-            <div class="col-lg-4 col-md-4">
-                <a href="{{ route("get.match.rank") }}"
-                   class="{{ $position == "rank" ? "btn btn-primary-web" : "btn btn-light" }} w-100">
-                    Bảng xếp hạng</a>
-            </div>
-        </div>
-        @if(empty($ranksByYear))
-            <div class="">Đang cập nhật dữ liệu</div>
-        @else
-
-        <div class="float-end">
-            <label for="yearSelect">Chọn mùa giải:</label>
-            <select id="yearSelect" class="form-select-sm">
-                @foreach ($years as $year)
-                    <option value="{{ $year }}">{{ $year-1}} / {{$year}}</option>
-                @endforeach
-            </select>
+            @include('sell::pages.partials.match-option-filter', [
+                'pickerLabel' => site_t('Mùa giải'),
+                'pickerValue' => $seasonLabel ?: site_t('Chọn mùa giải'),
+            ])
         </div>
 
-        <div id="tournament" class="mt-5 d-flex align-items-center"></div>
-
-        <table class="table my-4" id="rankTable"></table>
-
-        @endif
-    </div>
-@stop
-
-
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            const yearSelect = document.getElementById('yearSelect');
-            const rankTable = document.getElementById('rankTable');
-            const tournament = document.getElementById('tournament');
-
-            function updateRank(year) {
-                // Dữ liệu từ controller
-                const ranks = @json($ranksByYear);
-
-                // Kiểm tra dữ liệu
-                console.log('Dữ liệu bảng xếp hạng:', ranks);
-
-                // Lấy dữ liệu cho năm được chọn
-                const selectedRanks = ranks[year] || [];
-                
-                const selectedTournament = ranks[year] || [];
-
-                // Tạo HTML cho bảng
-                let html = `
-                    <tr>
-                        <th scope="col">Thứ hạng</th>
-                        <th scope="col">Câu lạc bộ</th>
-                        <th scope="col" class="text-center">Trận</th>
-                        <th scope="col" class="text-center">Thắng</th>
-                        <th scope="col" class="text-center">Thua</th>
-                        <th scope="col" class="text-center">Hòa</th>
-                        <th scope="col" class="text-center">Điểm</th>
-                    </tr>
-                `;
-                
-                let logoTournament =``;
-
-                selectedRanks.forEach((rank, index) => {
-                    html += `
+        @if($standings)
+            <p class="club-standings-hint"><i class="fa-solid fa-arrows-left-right" aria-hidden="true"></i> {{ site_t('Cuộn ngang để xem thêm chỉ số') }}</p>
+            <div class="club-standings-scroll" role="region" tabindex="0" aria-labelledby="rank-list-title">
+                <table class="club-standings-table">
+                    <caption class="visually-hidden">{{ site_t('Bảng xếp hạng') }} {{ $tournament['name'] ?: 'V.League 1' }}</caption>
+                    <thead>
                         <tr>
-                            <th scope="row">${index + 1}</th>
-                            <td>
-                                <img src="${rank.footballTeamId?.image}"
-                                    style="width: 30px;height: 30px;">
-                                ${rank.footballTeamId?.name}
-                            </td>
-                            <td class="text-center">${rank.numberOfMatchPlayerd}</td>
-                            <td class="text-center">${rank.numberOfMatchWin}</td>
-                            <td class="text-center">${rank.numberOfMatchLost}</td>
-                            <td class="text-center">${rank.numberOfMatchDrawn}</td>
-                            <td class="text-center">${rank.totalScore}</td>
+                            <th scope="col" class="club-standings-table__rank"><abbr title="{{ site_t('Thứ hạng') }}">{{ site_t('Hạng') }}</abbr></th>
+                            <th scope="col" class="club-standings-table__team">{{ site_t('Câu lạc bộ') }}</th>
+                            <th scope="col" class="club-standings-table__points">{{ site_t('Điểm') }}</th>
+                            @foreach($statistics as [$shortLabel, $fullLabel])
+                                <th scope="col"><abbr title="{{ $fullLabel }}">{{ $shortLabel }}</abbr></th>
+                            @endforeach
+                            <th scope="col">{{ site_t('Phong độ') }}</th>
                         </tr>
-                    `;
-                });
-
-                if (selectedTournament.length > 0) {
-                    logoTournament = `
-                    <img src="${selectedTournament[0].tournamentId?.image}" style="width: 100px; height: 48px;">
-                    <div class="ms-3 fw-bolder fs-2">${selectedTournament[0].tournamentId?.name}</div>
-                    `;
-                }
-
-                // Cập nhật nội dung bảng
-                rankTable.innerHTML = html;
-                tournament.innerHTML = logoTournament;
-            }
-
-            // Xử lý sự kiện thay đổi của thẻ select
-            yearSelect.addEventListener('change', (e) => {
-                updateRank(e.target.value);
-            });
-
-            // Khởi tạo với năm đầu tiên
-            if (yearSelect.value) {
-                updateRank(yearSelect.value);
-            }
-        });
-    </script>
+                    </thead>
+                    <tbody>
+                        @foreach($standings as $row)
+                            @php
+                                $isClub = $row['team']['id'] === \Modules\Sell\Services\FstatsSchedule::CLUB_ID;
+                                $teamName = $row['team']['name'] ?: $row['team']['shortName'];
+                            @endphp
+                            <tr @if($isClub) class="club-standings-table__club" @endif>
+                                <td class="club-standings-table__rank"><span>{{ $row['rank'] }}</span></td>
+                                <th scope="row" class="club-standings-table__team">
+                                    <span class="club-standings-table__identity">
+                                        @if($row['team']['logo'])
+                                            <img src="{{ $row['team']['logo'] }}" alt="" width="30" height="30" loading="lazy" decoding="async">
+                                        @endif
+                                        <span>{{ $teamName }}</span>
+                                    </span>
+                                </th>
+                                <td class="club-standings-table__points">{{ $row['points'] }}</td>
+                                @foreach($statistics as $key => $label)
+                                    <td>{{ $key === 'goalDifference' && $row[$key] > 0 ? '+' : '' }}{{ $row[$key] }}</td>
+                                @endforeach
+                                <td>
+                                    <span class="club-standings-form">
+                                        @forelse($row['form'] as $result)
+                                            @php
+                                                $code = strtoupper((string) $result);
+                                                $code = $formCodes[$code] ?? $code;
+                                                $label = $formLabels[$code] ?? null;
+                                            @endphp
+                                            <span class="club-standings-form__item{{ $label ? ' club-standings-form__item--' . strtolower($code) : '' }}" title="{{ $label ?? site_t('Chưa có kết quả') }}">
+                                                <span class="visually-hidden">{{ $label ?? site_t('Chưa có kết quả') }}</span>
+                                                <span aria-hidden="true">{{ $label ? site_t($code) : '–' }}</span>
+                                            </span>
+                                        @empty
+                                            <span aria-label="{{ site_t('Chưa có dữ liệu phong độ') }}">–</span>
+                                        @endforelse
+                                    </span>
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        @else
+            @include('sell::pages.partials.match-empty', [
+                'emptyIcon' => 'fa-solid fa-ranking-star',
+                'emptyTitle' => site_t('Chưa có bảng xếp hạng'),
+                'emptyMessage' => site_t('Hãy chọn mùa giải khác hoặc quay lại sau để xem bảng xếp hạng.'),
+            ])
+        @endif
+    </section>
+@endsection

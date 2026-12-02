@@ -27,20 +27,6 @@ var UserChangePassword = {
             minlength: 8
           }
         },
-        messages: {
-          "old_password": {
-            required: "Bạn phải nhập mật khẩu cũ"
-          },
-          "new_password": {
-            required: "Bạn phải nhập mật khẩu mới",
-            minlength: "Mật khẩu ít nhất 8 kí tự"
-          },
-          "new_password_again": {
-            required: "Bạn phải nhập đúng mật khẩu mới",
-            equalTo: "Bạn phải nhập đúng mật khẩu mới",
-            minlength: "Mật khẩu ít nhất 8 kí tự"
-          }
-        }
       });
     });
   }

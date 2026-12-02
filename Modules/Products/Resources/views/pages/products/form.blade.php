@@ -1,13 +1,13 @@
-<form method="post" action="{{ $action }}" enctype="multipart/form-data">
+<form class="admin-edit-form" method="post" action="{{ $action }}" enctype="multipart/form-data">
     @csrf
 
     <div class="form-group {{ has_error($errors,"name") }}">
         <div class="row">
             <div class="col-2">
-                <b class="form-text mb-2">Tên sản phẩm <span class="text-danger">*</span></b>
+                <label class="form-text mb-2" for="field-name">Tên sản phẩm <span class="text-danger">*</span></label>
             </div>
             <div class="col-10">
-                <input class="form-control form-control-sm" name="name" type="text" placeholder="Nhập tên sản phẩm"
+                <input id="field-name" class="form-control form-control-sm" name="name" type="text" placeholder="Nhập tên sản phẩm"
                        value="{{ old_input("name",$item ?? []) }}">
                 {!! get_error($errors,"name") !!}
             </div>
@@ -28,7 +28,7 @@
                        value="">
                        {!! get_error($errors,"image") !!}
                 <br>
-                <img id="img-preview" alt="your image" class=""
+                <img id="img-preview" alt="Xem trước ảnh" class=""
                      onerror="this.onerror=null;this.src='{{ asset("images/image-default.jpg") }}';"
                      src="{{ render_url_upload($item->image ?? "") }}" width="250" height="200">
 
@@ -42,10 +42,10 @@
     <div class="form-group {{ has_error($errors,"amount") }}">
         <div class="row">
             <div class="col-2">
-                <b class="form-text mb-2">Số lượng<span class="text-danger">*</span></b>
+                <label class="form-text mb-2" for="field-amount">Số lượng<span class="text-danger">*</span></label>
             </div>
             <div class="col-10">
-                <input type="number" class="form-control" name="amount" value="{{ $item->amount ?? 1 }}" placeholder="Nhập số tiền gốc">
+                <input id="field-amount" type="number" class="form-control" name="amount" value="{{ $item->amount ?? 1 }}" placeholder="Nhập số tiền gốc">
                 {!! get_error($errors,"amount") !!}
             </div>
         </div>
@@ -53,10 +53,10 @@
     <div class="form-group {{ has_error($errors,"price") }}">
         <div class="row">
             <div class="col-2">
-                <b class="form-text mb-2">Giá tiền gốc<span class="text-danger">*</span></b>
+                <label class="form-text mb-2" for="field-price">Giá tiền gốc<span class="text-danger">*</span></label>
             </div>
             <div class="col-10">
-                <input type="number" class="form-control" name="price" value="{{ $item->price ?? 0 }}" placeholder="Nhập số tiền gốc">
+                <input id="field-price" type="number" class="form-control" name="price" value="{{ $item->price ?? 0 }}" placeholder="Nhập số tiền gốc">
                 {!! get_error($errors,"price") !!}
             </div>
         </div>
@@ -64,10 +64,10 @@
     <div class="form-group {{ has_error($errors,"percent_sale") }}">
         <div class="row">
             <div class="col-2">
-                <b class="form-text mb-2">Giảm giá<span class="text-danger">*</span></b>
+                <label class="form-text mb-2" for="field-percent_sale">Giảm giá<span class="text-danger">*</span></label>
             </div>
             <div class="col-10">
-                <input type="number" class="form-control" name="percent_sale" value="{{ $item->percent_sale ?? 0 }}" placeholder="Nhập số tiền gốc">
+                <input id="field-percent_sale" type="number" class="form-control" name="percent_sale" value="{{ $item->percent_sale ?? 0 }}" placeholder="Nhập số tiền gốc">
                 {!! get_error($errors,"percent_sale") !!}
             </div>
         </div>
@@ -76,10 +76,10 @@
     <div class="form-group {{ has_error($errors,"category_id") }}">
         <div class="row">
             <div class="col-2">
-                <b class="form-text mb-2">Danh mục sản phẩm <span class="text-danger">*</span></b>
+                <label class="form-text mb-2" for="field-category_id">Danh mục sản phẩm <span class="text-danger">*</span></label>
             </div>
             <div class="col-10">
-                <select class="form-control form-control-sm" name="category_id">
+                <select id="field-category_id" class="form-control form-control-sm" name="category_id">
                     <option value="">--Chọn danh mục sản phẩm--</option>
                     @foreach($categories as $category)
                         <option
@@ -95,10 +95,10 @@
     <div class="form-group {{ has_error($errors,"description") }}">
         <div class="row">
             <div class="col-2">
-                <b class="form-text mb-2">Mô tả <span class="text-danger">*</span></b>
+                <label class="form-text mb-2" for="field-description">Mô tả <span class="text-danger">*</span></label>
             </div>
             <div class="col-10">
-                <textarea class="form-control form-control-sm" name="description" placeholder="Mô tả"
+                <textarea id="field-description" class="form-control form-control-sm" name="description" placeholder="Mô tả"
                 >{{ old_input("description",$item ?? []) }}</textarea>
                 {!! get_error($errors,"description") !!}
             </div>
@@ -107,10 +107,10 @@
     <div class="form-group {{ has_error($errors,"status") }}">
         <div class="row">
             <div class="col-2">
-                <b class="form-text mb-2">Trạng thái <span class="text-danger">*</span></b>
+                <label class="form-text mb-2" for="field-status">Trạng thái <span class="text-danger">*</span></label>
             </div>
             <div class="col-10">
-                <select class="form-control form-control-sm" name="status">
+                <select id="field-status" class="form-control form-control-sm" name="status">
                     <option value="">--Chọn trạng thái--</option>
                     @foreach(\Modules\Products\Enums\ProductEnum::ARR_STATUS as $index => $value)
                         <option

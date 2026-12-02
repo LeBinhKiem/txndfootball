@@ -1,4 +1,4 @@
-<form method="post" enctype="multipart/form-data" action="{{ $action }}">
+<form class="admin-edit-form" method="post" enctype="multipart/form-data" action="{{ $action }}">
     @csrf
     @if($type != "create")
         <input type="hidden" name="id" value="{{ $item->id }}">
@@ -7,10 +7,10 @@
     <div class="form-group {{ has_error($errors,"name") }}">
         <div class="row">
             <div class="col-2">
-                <b class="form-text mb-2">Họ tên <span class="text-danger">*</span></b>
+                <label class="form-text mb-2" for="field-name">Họ tên <span class="text-danger">*</span></label>
             </div>
             <div class="col-10">
-                <input class="form-control form-control-sm" name="name" type="text" placeholder="Nhập họ tên"
+                <input id="field-name" class="form-control form-control-sm" name="name" type="text" placeholder="Nhập họ tên"
                        value="{{ old_input("name",$item ?? []) }}">
                 <div class="text-sm text-danger mt-2 text-error-unique"></div>
                 {!! get_error($errors,"name") !!}
@@ -20,10 +20,10 @@
     <div class="form-group {{ has_error($errors,"email") }}">
         <div class="row">
             <div class="col-2">
-                <b class="form-text mb-2">Email (Tên tài khoản) <span class="text-danger">*</span></b>
+                <label class="form-text mb-2" for="field-email">Email (Tên tài khoản) <span class="text-danger">*</span></label>
             </div>
             <div class="col-10">
-                <input class="form-control form-control-sm" name="email" type="email" placeholder="Nhập email"
+                <input id="field-email" class="form-control form-control-sm" name="email" type="email" placeholder="Nhập email"
                        value="{{ old_input("email",$item ?? []) }}">
                 <div class="text-sm text-danger mt-2 text-error-unique"></div>
                 {!! get_error($errors,"email") !!}
@@ -33,10 +33,10 @@
     <div class="form-group {{ has_error($errors,"phone_number") }}">
         <div class="row">
             <div class="col-2">
-                <b class="form-text mb-2">Số điện thoại <span class="text-danger">*</span></b>
+                <label class="form-text mb-2" for="field-phone_number">Số điện thoại <span class="text-danger">*</span></label>
             </div>
             <div class="col-10">
-                <input class="form-control form-control-sm" name="phone_number" type="text" placeholder="Nhập số điện thoại"
+                <input id="field-phone_number" class="form-control form-control-sm" name="phone_number" type="text" placeholder="Nhập số điện thoại"
                        value="{{ old_input("phone_number",$item ?? []) }}">
                 <div class="text-sm text-danger mt-2 text-error-unique"></div>
                 {!! get_error($errors,"phone_number") !!}
@@ -46,10 +46,10 @@
     <div class="form-group {{ has_error($errors,"status") }}">
         <div class="row">
             <div class="col-2">
-                <b class="form-text mb-2">Trạng thái <span class="text-danger">*</span></b>
+                <label class="form-text mb-2" for="field-status">Trạng thái <span class="text-danger">*</span></label>
             </div>
             <div class="col-10">
-                <select class="form-control form-control-sm" name="status">
+                <select id="field-status" class="form-control form-control-sm" name="status">
                     <option value="">--Chọn trạng thái--</option>
                     @foreach(\Modules\Accounts\Models\Enums\AdminEnum::ARR_STATUS as $index => $value)
                         <option

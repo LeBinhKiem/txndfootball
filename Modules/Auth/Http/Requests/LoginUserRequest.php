@@ -10,8 +10,8 @@ class LoginUserRequest extends FormRequest
     public function rules(Request $request)
     {
         $rules = [
-            'name' => 'required',
-            'password' => 'required',
+            'name' => ['required', 'string'],
+            'password' => ['required', 'string'],
         ];
 
 
@@ -20,8 +20,8 @@ class LoginUserRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'name.required' => 'Bạn phải nhập tên tài khoản',
-            'password.required' => 'Bạn phải nhập mật khẩu',
+            'name.required' => site_t('Bạn phải nhập tên tài khoản'),
+            'password.required' => site_t('Bạn phải nhập mật khẩu'),
         ];
     }
     public function authorize(): bool

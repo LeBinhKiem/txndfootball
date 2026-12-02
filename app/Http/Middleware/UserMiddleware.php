@@ -13,7 +13,7 @@ class UserMiddleware
         $user = get_user() ?? null;
 
         if (empty($user)){
-            Toastr::warning("Bạn cần đăng nhập để truy cập vào đường dẫn này","Yêu cầu truy cập");
+            Toastr::warning(site_t('Bạn cần đăng nhập để truy cập vào đường dẫn này'),site_t('Yêu cầu truy cập'));
             return  redirect()->route("get.auth_user.login");
         }
 

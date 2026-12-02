@@ -12,6 +12,7 @@ use Modules\Base\Http\Traits\FilterBuilderTrait;
 use Modules\Base\Models\Comment;
 use Modules\Products\Http\Requests\BlogRequest;
 use Modules\Products\Models\BLogs;
+use Modules\Products\Services\BlogArticlePresentation;
 use Modules\Products\Services\BlogService;
 
 class BlogController extends Controller
@@ -84,9 +85,9 @@ class BlogController extends Controller
         $reponse = $this->blogServ->insert($data);
 
         if ($reponse) {
-            toastr()->success("Thêm mới thành công", "Thành công");
+            toastr()->success('Đã thêm bài viết.');
         } else {
-            toastr()->error("Thêm mới thất bại", "Thất bại");
+            toastr()->error('Không thể thêm bài viết. Vui lòng thử lại.');
         }
 
         if ($request->rdo_option == 1) {
@@ -116,9 +117,9 @@ class BlogController extends Controller
         $reponse = $this->blogServ->updateByID($id, $data);
 
         if ($reponse) {
-            toastr()->success("Cập nhật thành công", "Thành công");
+            toastr()->success('Đã cập nhật bài viết.');
         } else {
-            toastr()->error("Cập nhật thất bại", "Thất bại");
+            toastr()->error('Không thể cập nhật bài viết. Vui lòng thử lại.');
         }
 
         if ($request->rdo_option == 1) {
@@ -153,9 +154,9 @@ class BlogController extends Controller
         $status = $this->blogServ->deleteByID($id);
 
         if ($status) {
-            toastr()->success("Xóa thành công", "Thành công");
+            toastr()->success('Đã xóa bài viết.');
         } else {
-            toastr()->error("Xóa thất bại", "Thất bại");
+            toastr()->error('Không thể xóa bài viết. Vui lòng thử lại.');
         }
 
         return redirect()->back();
@@ -171,7 +172,7 @@ class BlogController extends Controller
         $filters = $this->getFilter();
         $orders  = $this->getOrder();
         $query = $request->query();
-        $items = $this->blogServ->getAllWith($filters, $orders, ["admin"]);
+        $items = $this->blogServ->getAllWith($filters, $orders, ["admin", "blogCategory"]);
         $blogCategories = $this->blogServ->getBlogCategoríes();
         $viewData = [
             "items" => $items,
@@ -181,20 +182,66 @@ class BlogController extends Controller
 
         return view("products::pages.blogs.search")->with($viewData);
     }
-    public function detail(Request $request,$slug)
+    public function detail(Request $request, $slug)
     {
-        $item = BLogs::with("admin")->where("slug", $slug)->first();
-        $itemsNew = BLogs::with("admin")->where("slug","!=", $slug)->orderBy('created_at','DESC')->limit(3)->get();
+        $item = BLogs::published()->with(['admin', 'blogCategory'])->where('slug', $slug)->firstOrFail();
 
-        $comment = Comment::where('blog_id',$item->id)->orderBy('id','DESC')->paginate(5);
+        return $this->renderArticle($request, $item, false);
+    }
 
-        $viewData = [
-            "item" => $item,
-            "itemsNew" => $itemsNew,
-            "comment" => $comment,
-            "query" =>  $request->query(),
-        ];
+    public function preview(Request $request, $id)
+    {
+        abort_if(get_admin()->status == AdminEnum::STATUS_UN_ACTIVE, 403);
+        $item = BLogs::published()->with(['admin', 'blogCategory'])->findOrFail($id);
 
-        return view("products::pages.blogs.blog_detail")->with($viewData);
+        return $this->renderArticle($request, $item, true);
+    }
+
+    private function renderArticle(Request $request, BLogs $item, bool $adminView)
+    {
+        $articleComments = Comment::where('blog_id', $item->id);
+        $targetId = filter_var($request->query('comment'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        $target = $targetId ? (clone $articleComments)->find($targetId) : null;
+        $comments = (clone $articleComments)->whereNull('thread_id')
+            ->with(['user:id,name,full_name,logo', 'adminAuthor:id,name,logo',
+                'replies.user:id,name,full_name,logo', 'replies.adminAuthor:id,name,logo'])
+            ->orderByDesc('id')->paginate(Comment::THREADS_PER_PAGE, ['*'], 'page', $target ? $target->threadPage() : null)
+            ->fragment('comments');
+
+        if ($comments->currentPage() > $comments->lastPage()) {
+            return redirect(Comment::discussionUrl($item, $adminView));
+        }
+
+        $commentCount = (clone $articleComments)->visible()->count();
+        $visibleIds = $comments->getCollection()->flatMap(static fn ($thread) => $thread->replies->concat([$thread]))
+            ->filter(static fn ($comment) => !$comment->deleted_at)->pluck('id')->all();
+        $reactionCounts = $visibleIds ? Comment::reactionCounts($visibleIds) : collect();
+        $memberId = $adminView ? null : get_user_id();
+        $memberReactions = $visibleIds && $memberId ? DB::table('comment_reactions')
+            ->whereIntegerInRaw('comment_id', $visibleIds)->where('user_id', $memberId)->pluck('reaction', 'comment_id') : collect();
+        $viewData = compact('item', 'comments', 'commentCount', 'target', 'reactionCounts', 'memberReactions', 'adminView');
+        if ($request->header('X-Article-Comments') === '1') {
+            return response()->view('base::layouts.includes.inc_comment', $viewData, 200, [
+                'Cache-Control' => 'no-store, private',
+                'Vary' => 'X-Article-Comments',
+            ]);
+        }
+
+        $viewData += BlogArticlePresentation::describe($item);
+        if ($adminView) {
+            $viewData['previewBody'] = BlogArticlePresentation::previewBody($viewData['body'], $viewData['canonicalUrl']);
+            return response()->view('products::pages.blogs.preview', $viewData, 200, [
+                'Cache-Control' => 'no-store, private',
+                'Vary' => 'X-Article-Comments',
+            ]);
+        }
+
+        $viewData['related'] = BLogs::published()
+            ->where('id', '!=', $item->id)
+            ->orderByRaw('CASE WHEN blog_category_id = ? THEN 0 ELSE 1 END', [$item->blog_category_id])
+            ->latest('created_at')->orderByDesc('id')
+            ->limit(3)->get(['title', 'slug', 'logo', 'created_at']);
+
+        return response()->view('products::pages.blogs.blog_detail', $viewData, 200, ['Vary' => 'X-Article-Comments']);
     }
 }

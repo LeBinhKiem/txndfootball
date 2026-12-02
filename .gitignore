@@ -1,0 +1,8 @@
+/node_modules/
+/.env
+/.env.*
+!/.env.example
+/.phpunit.result.cache
+/.vscode/
+/database/do_an_quan_ly_doi_bong.sql
+/public/storage

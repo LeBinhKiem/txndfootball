@@ -2,7 +2,7 @@
 
 namespace App\Providers;
 
-use App\Models\User;
+use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
 use Illuminate\Support\Facades\Gate;
 use Modules\Base\Models\Comment;
@@ -26,9 +26,6 @@ class AuthServiceProvider extends ServiceProvider
     public function boot()
     {
         $this->registerPolicies();
-        Gate::define('my-comment',Function(User $user, Comment $comm){
-            return $user->id == $comm->user_id;
-        });
-        //
+        Gate::define('my-comment', static fn (Authenticatable $actor, Comment $comment) => $comment->authoredBy($actor));
     }
 }

@@ -69,5 +69,6 @@ class Kernel extends HttpKernel
         'admin' => AdminMiddleware::class,
         'super-admin' => SuperAdminMiddleware::class,
         'user' => UserMiddleware::class,
+        'site.locale' => \App\Http\Middleware\SetSiteLocale::class,
     ];
 }

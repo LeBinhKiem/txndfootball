@@ -190,6 +190,10 @@ class FileUploaderService
             return $url;
         }
 
+        if ($this->FILESYSTEM_DRIVER === 'local') {
+            return asset('storage/'.$url);
+        }
+
         return Storage::disk($this->FILESYSTEM_DRIVER)->url("public/".$url);
     }
 }

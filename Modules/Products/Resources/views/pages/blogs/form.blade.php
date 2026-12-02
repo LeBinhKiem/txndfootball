@@ -1,4 +1,4 @@
-<form method="post" action="{{ $action }}" enctype="multipart/form-data">
+<form class="admin-edit-form" method="post" action="{{ $action }}" enctype="multipart/form-data">
     @csrf
     @if($type != "create")
         <input type="hidden" name="id" value="{{ $item->id }}">
@@ -6,10 +6,10 @@
     <div class="form-group {{ has_error($errors,"title") }}{{ has_error($errors,"slug") }}">
         <div class="row">
             <div class="col-2">
-                <b class="form-text mb-2">Tiêu đề <span class="text-danger">*</span></b>
+                <label class="form-text mb-2" for="field-title">Tiêu đề <span class="text-danger">*</span></label>
             </div>
             <div class="col-10">
-                <input class="form-control form-control-sm" name="title" type="text" placeholder="Nhập tiêu đề"
+                <input id="field-title" class="form-control form-control-sm" name="title" type="text" placeholder="Nhập tiêu đề"
                        value="{{ old_input("title",$item ?? []) }}">
                 {!! get_error($errors,"title") !!}
                 {!! get_error($errors,"slug") !!}
@@ -31,7 +31,7 @@
                        value="">
                        {!! get_error($errors,"logo") !!}
                 <br>
-                <img id="img-preview" alt="your image" class=""
+                <img id="img-preview" alt="Xem trước ảnh" class=""
                      onerror="this.onerror=null;this.src='{{ asset("images/image-default.jpg") }}';"
                      src="{{ render_url_upload($item->logo ?? "") }}" width="250" height="200">
             </div>
@@ -40,10 +40,10 @@
     <div class="form-group {{ has_error($errors,"blog_category_id") }}">
         <div class="row">
             <div class="col-2">
-                <b class="form-text mb-2">Chuyên mục<span class="text-danger">*</span></b>
+                <label class="form-text mb-2" for="field-blog_category_id">Chuyên mục<span class="text-danger">*</span></label>
             </div>
             <div class="col-10">
-                <select class="form-control form-control-sm" name="blog_category_id">
+                <select id="field-blog_category_id" class="form-control form-control-sm" name="blog_category_id">
                     <option value="">--Chọn danh mục--</option>
                     @foreach($blogCategories  as  $blogCategory)
                         <option
@@ -68,10 +68,10 @@
     <div class="form-group {{ has_error($errors,"short_description") }}">
         <div class="row">
             <div class="col-2">
-                <b class="form-text mb-2">Mô tả ngắn <span class="text-danger">*</span></b>
+                <label class="form-text mb-2" for="field-short_description">Mô tả ngắn <span class="text-danger">*</span></label>
             </div>
             <div class="col-10">
-                <textarea class="form-control form-control-sm"  name="short_description" placeholder="Mô tả ngắn"
+                <textarea id="field-short_description" class="form-control form-control-sm"  name="short_description" placeholder="Mô tả ngắn"
                 >{{ old_input("short_description",$item ?? []) }}</textarea>
                 {!! get_error($errors,"short_description") !!}
             </div>
@@ -81,11 +81,11 @@
     <div class="form-group {{ has_error($errors,"content") }}">
         <div class="row">
             <div class="col-2">
-                <b class="form-text mb-2">Nội dung <span class="text-danger">*</span></b>
+                <label class="form-text mb-2" for="editor">Nội dung <span class="text-danger">*</span></label>
             </div>
             <div class="col-10">
                 <textarea class="form-control form-control-sm" id="editor" name="content" placeholder=""
-                >{!! old_input("content",$item ?? []) !!}</textarea>
+                >{{ old_input("content",$item ?? []) }}</textarea>
                 {!! get_error($errors,"content") !!}
             </div>
         </div>
@@ -94,10 +94,10 @@
     <div class="form-group {{ has_error($errors,"tag") }}">
         <div class="row">
             <div class="col-2">
-                <b class="form-text mb-2">Tag <span class="text-danger">*</span></b>
+                <label class="form-text mb-2" for="field-tag">Tag <span class="text-danger">*</span></label>
             </div>
             <div class="col-10">
-                <input class="w-100 rounded-1" name="tag" value='{{ old_input("tag",$item ?? []) }}' type="text" placeholder="Nhập tag">
+                <input id="field-tag" class="w-100 rounded-1" name="tag" value='{{ old_input("tag",$item ?? []) }}' type="text" placeholder="Nhập tag">
                 {!! get_error($errors,"tag") !!}
             </div>
         </div>
@@ -105,10 +105,10 @@
     <div class="form-group {{ has_error($errors,"status") }}">
         <div class="row">
             <div class="col-2">
-                <b class="form-text mb-2">Trạng thái <span class="text-danger">*</span></b>
+                <label class="form-text mb-2" for="field-status">Trạng thái <span class="text-danger">*</span></label>
             </div>
             <div class="col-10">
-                <select class="form-control form-control-sm" name="status">
+                <select id="field-status" class="form-control form-control-sm" name="status">
                     <option value="">--Chọn trạng thái--</option>
                     @foreach(\Modules\Products\Enums\BLogEnum::ARR_STATUS as $index => $value)
                         <option

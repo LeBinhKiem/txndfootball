@@ -1,0 +1,64 @@
+.club-roster { background: var(--site-night-soft, #f3f7fb); color: var(--site-night-ink, #18324d); }
+.club-roster-hero { background-color: #0b2d50; background-image: linear-gradient(90deg, rgba(7, 29, 53, .97), rgba(7, 35, 65, .83) 54%, rgba(8, 38, 67, .48)), url('../images/background_home.webp'); background-position: center, center 42%; background-size: cover; color: #fff; padding: 32px 0 100px; }
+.club-roster-breadcrumb ol { display: flex; flex-wrap: wrap; gap: 9px; list-style: none; margin: 0 0 45px; padding: 0; }
+.club-roster-breadcrumb li { color: #d9eaf8; font-size: 14px; }
+.club-roster-breadcrumb li + li::before { color: #a7c8e5; content: '/'; margin-right: 9px; }
+.club-roster-breadcrumb a { color: #fff; text-decoration: none; }
+.club-roster-breadcrumb a:hover, .club-roster-breadcrumb a:focus-visible { text-decoration: underline; }
+.club-roster-hero__eyebrow { color: #b3ddff; display: block; font-size: 15px; font-weight: 800; letter-spacing: .08em; margin-bottom: 11px; text-transform: uppercase; }
+.club-roster-hero h1 { color: #fff; font-size: clamp(34px, 4.5vw, 55px); font-weight: 850; letter-spacing: -.035em; line-height: 1.12; margin: 0 0 15px; }
+.club-roster-hero p { color: #e4f1fc; font-size: 17px; line-height: 1.65; margin: 0; max-width: 680px; }
+.club-roster-main { padding-bottom: 80px; }
+.club-roster-tabs { align-items: stretch; background: var(--site-night-surface, #fff); border: 1px solid var(--site-night-border, #dce7f1); border-radius: 15px; box-shadow: 0 12px 30px rgba(22, 58, 94, .09); display: grid; gap: 8px; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: -42px 0 50px; padding: 8px; position: relative; }
+.club-roster-tabs a { align-items: center; border-radius: 9px; color: var(--site-night-link, #325977); display: flex; font-size: 16px; font-weight: 800; gap: 11px; justify-content: center; min-height: 54px; text-decoration: none; }
+.club-roster-tabs a:hover, .club-roster-tabs a:focus-visible { background: var(--site-night-soft, #edf5fc); color: var(--site-night-link, #1e6099); }
+.club-roster-tabs a[aria-current="page"] { background: #3271b5; color: #fff; }
+.club-roster-tabs a[aria-current="page"]:hover { background: #2865a4; }
+.club-roster-tabs i { font-size: 18px; }
+.club-roster-heading { align-items: end; display: flex; gap: 20px; justify-content: space-between; margin-bottom: 26px; }
+.club-roster-heading__eyebrow { color: var(--site-night-link, #2a71b1); display: block; font-size: 15px; font-weight: 800; letter-spacing: .08em; margin-bottom: 6px; text-transform: uppercase; }
+.club-roster-heading h2 { color: var(--site-night-ink, #17324e); font-size: clamp(27px, 3vw, 36px); font-weight: 850; letter-spacing: -.025em; line-height: 1.2; margin: 0 0 7px; }
+.club-roster-heading p { color: var(--site-night-link, #5f778d); font-size: 15px; line-height: 1.6; margin: 0; }
+.club-roster-count { background: var(--site-night-soft, #e6f1fb); border-radius: 999px; color: var(--site-night-link, #245d96); flex: none; font-size: 14px; font-weight: 800; padding: 10px 16px; }
+.club-roster-positions { display: flex; flex-wrap: wrap; gap: 9px; margin: 0 0 37px; }
+.club-roster-positions a { background: var(--site-night-surface, #fff); border: 1px solid var(--site-night-border, #cfdfea); border-radius: 999px; color: var(--site-night-link, #265d93); font-size: 14px; font-weight: 700; padding: 9px 15px; text-decoration: none; }
+.club-roster-positions a:hover, .club-roster-positions a:focus-visible { background: var(--site-night-soft, #e6f1fb); border-color: #82b3db; }
+.club-roster-group { margin-top: 45px; scroll-margin-top: 110px; }
+.club-roster-group:first-of-type { margin-top: 0; }
+.club-roster-group__heading { align-items: center; border-bottom: 1px solid var(--site-night-border, #d9e5ef); display: flex; gap: 14px; justify-content: space-between; margin-bottom: 22px; padding-bottom: 12px; }
+.club-roster-group__heading h3 { color: var(--site-night-ink, #17324e); font-size: 27px; font-weight: 850; margin: 0; }
+.club-roster-group__heading span { color: var(--site-night-link, #668096); font-size: 14px; font-weight: 700; }
+.club-roster-grid { display: grid; gap: 22px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.club-roster-card { background: var(--site-night-surface, #fff); border: 1px solid var(--site-night-border, #dbe6f0); border-radius: 16px; box-shadow: 0 9px 26px rgba(24, 59, 94, .055); min-width: 0; overflow: hidden; }
+.club-roster-card__portrait { aspect-ratio: 4 / 5; background: radial-gradient(circle at 50% 36%, var(--site-night-surface, #f5faff), var(--site-night-soft, #dceaf6) 80%); overflow: hidden; position: relative; }
+.club-roster-card__portrait img { display: block; height: 100%; object-fit: cover; object-position: center top; width: 100%; }
+.club-roster-card--coach .club-roster-card__portrait img { object-fit: contain; object-position: center bottom; }
+.club-roster-card__number { align-items: center; background: var(--site-night-surface, #fff); border-radius: 9px; box-shadow: 0 5px 16px rgba(14, 45, 74, .16); color: var(--site-night-link, #2266a2); display: flex; font-size: 24px; font-weight: 850; height: 48px; justify-content: center; left: 15px; min-width: 48px; padding: 0 8px; position: absolute; top: 15px; }
+.club-roster-card__body { padding: 19px 20px 21px; }
+.club-roster-card__role { color: var(--site-night-link, #3271b5); display: block; font-size: 13px; font-weight: 800; letter-spacing: .05em; margin-bottom: 7px; text-transform: uppercase; }
+.club-roster-card h3, .club-roster-card h4 { color: var(--site-night-ink, #17324e); font-size: 21px; font-weight: 850; line-height: 1.35; margin: 0 0 16px; overflow-wrap: anywhere; }
+.club-roster-card__body h4 { margin-top: 0 !important; }
+.club-roster-card dl { border-top: 1px solid var(--site-night-border, #e7eef4); display: grid; gap: 13px 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; padding-top: 15px; }
+.club-roster-card dl > div { min-width: 0; }
+.club-roster-card dl > div:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.club-roster-card dt { color: var(--site-night-link, #71879b); font-size: 12px; font-weight: 600; margin-bottom: 3px; }
+.club-roster-card dd { color: var(--site-night-muted, #294760); font-size: 14px; font-weight: 700; line-height: 1.4; margin: 0; overflow-wrap: anywhere; }
+.club-roster-empty { background: var(--site-night-surface, #fff); border: 1px solid var(--site-night-border, #dbe6f0); border-radius: 16px; color: var(--site-night-link, #5f778d); padding: 48px 20px; text-align: center; }
+@media (max-width: 1199px) { .club-roster-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 767px) { .club-roster-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 575px) {
+    .club-roster-hero { padding: 24px 0 76px; }
+    .club-roster-breadcrumb ol { margin-bottom: 31px; }
+    .club-roster-hero p { font-size: 16px; }
+    .club-roster-main { padding-bottom: 52px; }
+    .club-roster-tabs { margin: -32px 0 38px; }
+    .club-roster-tabs a { font-size: 14px; gap: 7px; min-height: 50px; }
+    .club-roster-tabs i { font-size: 15px; }
+    .club-roster-heading { align-items: flex-start; flex-direction: column; gap: 13px; }
+    .club-roster-positions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: 30px; }
+    .club-roster-positions a { text-align: center; }
+    .club-roster-group { margin-top: 35px; }
+    .club-roster-group__heading h3 { font-size: 24px; }
+    .club-roster-grid { grid-template-columns: 1fr; }
+    .club-roster-card__portrait { aspect-ratio: 4 / 4.1; }
+}

@@ -1,37 +1,39 @@
 @extends('base::layouts.master')
-@section("breadcrumb")
-    {{--    {!! \Diglactic\Breadcrumbs\Breadcrumbs::render("books") !!}--}}
-@endsection
 @section('content')
-    <form method="get" class="form-inline">
-        <input type="text" value="{{ form_query("id",$query) }}" name="id" placeholder="Nhập ID"
-               class="form-control form-control-sm me-2">
-        <input type="text" value="{{ form_query("name",$query) }}" name="name" placeholder="Nhập tên"
-               class="form-control form-control-sm me-2">
-        <select class="form-control form-control-sm me-2" name="status">
-            <option value="">--Chọn trạng thái--</option>
-            @foreach(\Modules\Products\Enums\OrderEnum::ARR_STATUS as $index => $value)
-                <option {{ selectedCompareValue($query["status"] ?? [], $index) }}
-                        value="{{ $index }}"> {{ $value["text"] }}
-                </option>
-            @endforeach
-        </select>
-        <br>
-        <div class="">
-            <button type="submit" class="btn btn-success btn-md">
-                <i class="fa-solid fa-filter"></i>
-                Lọc
-            </button>
-            <a href="{{ route("get.orders.index") }}" class="btn btn-light ">Xóa lọc</a>
+    <form method="get" class="admin-filter" aria-label="Lọc danh sách">
+        <div class="admin-filter-field">
+            <label for="filter-id">ID</label>
+            <input type="text" class="form-control" id="filter-id" name="id" inputmode="numeric"
+                   value="{{ form_query("id", $query) }}" placeholder="Nhập ID">
+        </div>
+        <div class="admin-filter-field">
+            <label for="filter-name">Tên người đặt</label>
+            <input type="text" class="form-control" id="filter-name" name="name"
+                   value="{{ form_query("name", $query) }}" placeholder="Nhập tên">
+        </div>
+        <div class="admin-filter-field">
+            <label for="filter-status">Trạng thái</label>
+            <select class="form-select" id="filter-status" name="status">
+                <option value="">Tất cả</option>
+                @foreach(\Modules\Products\Enums\OrderEnum::ARR_STATUS as $index => $value)
+                    <option {{ selectedCompareValue($query["status"] ?? [], $index) }}
+                            value="{{ $index }}"> {{ $value["text"] }}
+                    </option>
+                @endforeach
+            </select>
+        </div>
+        <div class="admin-filter-actions">
+            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-filter" aria-hidden="true"></i> Lọc</button>
+            <a href="{{ route('get.orders.index') }}" class="btn btn-light">Xóa lọc</a>
         </div>
     </form>
-    <br>
-    <div class="">
-        <table class="table" style="table-layout: fixed; width: 100%;">
-            <thead class="table-light sticky-top top-0">
+
+    <div class="admin-table-wrap" tabindex="0" role="region" aria-labelledby="page-title">
+        <table class="table">
+            <thead>
             <tr>
                 <th scope="col" width="5%">ID</th>
-                <th scope="col" width="5%" class="text-center">#</th>
+                <th scope="col" class="text-center"><span class="visually-hidden">Thao tác</span></th>
                 <th scope="col" width="35%">Người đặt</th>
                 <th scope="col" width="10%">Phương thức</th>
                 <th scope="col" width="15%" class="text-center">Tổng tiền</th>
@@ -49,8 +51,9 @@
                         <th scope="row">{{ $item->id }}</th>
                         <td class="text-center">
                             <div class="dropdown">
-                                <button class="btn btn-sm btn-secondary dropdown-toggle" type="button"
-                                        data-bs-toggle="dropdown" aria-expanded="false">
+                                <button class="btn btn-secondary dropdown-toggle admin-row-action" type="button"
+                                        data-bs-toggle="dropdown" aria-expanded="false" aria-label="Thao tác cho mục số {{ $item->id }}">
+                                    <i class="fa-solid fa-ellipsis" aria-hidden="true"></i>
                                 </button>
                                 <ul class="dropdown-menu">
                                     <li>
@@ -78,7 +81,8 @@
                                                 <input type="hidden" name="status"
                                                        value="{{ \Modules\Products\Enums\OrderEnum::CANCEL }}">
                                                 <button type="submit" class="dropdown-item"
-                                                        onclick="return confirm('Bạn chắc chắn muốn hủy?')">
+                                                        data-confirm="Bạn có muốn hủy đơn hàng #{{ $item->id }}?"
+                                                        data-confirm-action="Hủy đơn hàng">
                                                     <i class="fa-solid fa-xmark"></i>
                                                     <span>{{ $status[\Modules\Products\Enums\OrderEnum::CANCEL]["textBtn"] }}</span>
                                                 </button>
@@ -126,6 +130,9 @@
                         </td>
                         <td class="text-center">
                             {{ $item->payment }}
+                            @if($item->payment === 'MoMo')
+                                <div class="small text-muted">Đối chiếu: {{ \Modules\Sell\Services\MomoQrService::reference((int) $item->id) }}</div>
+                            @endif
                         </td>
                         <td class="text-center">
                             {{ number_format($item->total) }} VNĐ
@@ -138,7 +145,7 @@
                 @endforeach
             @else
                 <tr>
-                    <td colspan="7">Không có dữ liệu</td>
+                    <td colspan="7" class="admin-empty">Không tìm thấy dữ liệu.</td>
                 </tr>
             @endif
             </tbody>

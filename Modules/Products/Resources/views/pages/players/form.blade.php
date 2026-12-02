@@ -1,13 +1,13 @@
-<form method="post" action="{{ $action }}" enctype="multipart/form-data">
+<form class="admin-edit-form" method="post" action="{{ $action }}" enctype="multipart/form-data">
     @csrf
 
     <div class="form-group {{ has_error($errors,"name") }}">
         <div class="row">
             <div class="col-2">
-                <b class="form-text mb-2">Tên cầu thủ <span class="text-danger">*</span></b>
+                <label class="form-text mb-2" for="field-name">Tên cầu thủ <span class="text-danger">*</span></label>
             </div>
             <div class="col-10">
-                <input class="form-control form-control-sm" name="name" type="text" placeholder="Nhập tên"
+                <input id="field-name" class="form-control form-control-sm" name="name" type="text" placeholder="Nhập tên"
                        value="{{ old_input("name",$item ?? []) }}">
                 {!! get_error($errors,"name") !!}
             </div>
@@ -28,7 +28,7 @@
                        value="">
                        {!! get_error($errors,"avatar") !!}
                 <br>
-                <img id="img-preview" alt="your image" class=""
+                <img id="img-preview" alt="Xem trước ảnh" class=""
                      onerror="this.onerror=null;this.src='{{ asset("images/image-default.jpg") }}';"
                      src="{{ render_url_upload($item->avatar ?? "") }}" width="250" height="200">
                     
@@ -42,10 +42,10 @@
     <div class="form-group {{ has_error($errors,"shirt_number") }}">
         <div class="row">
             <div class="col-2">
-                <b class="form-text mb-2">Số áo <span class="text-danger">*</span></b>
+                <label class="form-text mb-2" for="field-shirt_number">Số áo <span class="text-danger">*</span></label>
             </div>
             <div class="col-10">
-                <input class="form-control form-control-sm" name="shirt_number" type="text" placeholder="Số áo"
+                <input id="field-shirt_number" class="form-control form-control-sm" name="shirt_number" type="text" placeholder="Số áo"
                        value="{{ old_input("shirt_number",$item ?? []) }}">
                 {!! get_error($errors,"shirt_number") !!}
             </div>
@@ -54,14 +54,17 @@
     <div class="form-group {{ has_error($errors,"birth_day") }}">
         <div class="row">
             <div class="col-2">
-                <b class="form-text mb-2">Sinh nhật  <span class="text-danger">*</span></b> (mm-dd-yyyy)
+                <label class="form-text mb-2" for="birth_day_choose">Sinh nhật  <span class="text-danger">*</span></label> (dd/mm/yyyy)
             </div>
             <div class="col-10">
-                <input class="form-control form-control-sm" name="birth_day" id="birth_day" type="text" readonly="readonly" placeholder="Sinh nhật"
-                       value="{{ date("m/d/Y", strtotime(old_input("birth_day",$item ?? []))) }}">
+                @php($birthDay = old('birth_day', $item->birth_day ?? null))
+                <input class="form-control form-control-sm" id="birth_day" type="text" readonly="readonly" placeholder="Sinh nhật"
+                       value="{{ $birthDay ? date('d/m/Y', strtotime($birthDay)) : '' }}">
+                <input name="birth_day" id="birth_day_value" type="hidden"
+                       value="{{ $birthDay ? date('Y-m-d', strtotime($birthDay)) : '' }}">
                 <br>
-                <input class="form-control form-control-sm" name="birth_day_choose" id="birth_day_choose" type="date" placeholder="Chọn sinh nhật"
-                       value="\">
+                <input class="form-control form-control-sm" id="birth_day_choose" type="date" placeholder="Chọn sinh nhật"
+                       value="{{ $birthDay ? date('Y-m-d', strtotime($birthDay)) : '' }}">
                 {!! get_error($errors,"birth_day") !!}
             </div>
         </div>
@@ -69,10 +72,10 @@
     <div class="form-group {{ has_error($errors,"height") }}">
         <div class="row">
             <div class="col-2">
-                <b class="form-text mb-2">Chiều cao <span class="text-danger">*</span></b>
+                <label class="form-text mb-2" for="field-height">Chiều cao <span class="text-danger">*</span></label>
             </div>
             <div class="col-10">
-                <input class="form-control form-control-sm" name="height" type="number" placeholder="Chiều cao"
+                <input id="field-height" class="form-control form-control-sm" name="height" type="number" placeholder="Chiều cao"
                        value="{{ old_input("height",$item ?? 0) }}">
                 {!! get_error($errors,"height") !!}
             </div>
@@ -81,10 +84,10 @@
     <div class="form-group {{ has_error($errors,"weight") }}">
         <div class="row">
             <div class="col-2">
-                <b class="form-text mb-2">Cân nặng <span class="text-danger">*</span></b>
+                <label class="form-text mb-2" for="field-weight">Cân nặng <span class="text-danger">*</span></label>
             </div>
             <div class="col-10">
-                <input class="form-control form-control-sm" name="weight" type="number" placeholder="Cân nặng"
+                <input id="field-weight" class="form-control form-control-sm" name="weight" type="number" placeholder="Cân nặng"
                        value="{{ old_input("weight",$item ?? []) }}">
                 {!! get_error($errors,"weight") !!}
             </div>
@@ -93,10 +96,10 @@
     <div class="form-group {{ has_error($errors,"address") }}">
         <div class="row">
             <div class="col-2">
-                <b class="form-text mb-2">Quê quán <span class="text-danger">*</span></b>
+                <label class="form-text mb-2" for="field-address">Quê quán <span class="text-danger">*</span></label>
             </div>
             <div class="col-10">
-                <textarea class="form-control form-control-sm" name="address" placeholder="Địa chỉ"
+                <textarea id="field-address" class="form-control form-control-sm" name="address" placeholder="Địa chỉ"
                 >{{ old_input("address",$item ?? []) }}</textarea>
                 {!! get_error($errors,"address") !!}
             </div>
@@ -106,10 +109,10 @@
     <div class="form-group {{ has_error($errors,"position") }}">
         <div class="row">
             <div class="col-2">
-                <b class="form-text mb-2">Vị trí <span class="text-danger">*</span></b>
+                <label class="form-text mb-2" for="field-position">Vị trí <span class="text-danger">*</span></label>
             </div>
             <div class="col-10">
-                <select class="form-control form-control-sm" name="position">
+                <select id="field-position" class="form-control form-control-sm" name="position">
                     <option value="">--Chọn vị trí--</option>
                     @foreach(\Modules\Products\Enums\PlayerEnum::POSITION as $index => $value)
                         <option
@@ -125,10 +128,10 @@
     <div class="form-group {{ has_error($errors,"team") }}">
         <div class="row">
             <div class="col-2">
-                <b class="form-text mb-2">Team <span class="text-danger">*</span></b>
+                <label class="form-text mb-2" for="field-team">Team <span class="text-danger">*</span></label>
             </div>
             <div class="col-10">
-                <select class="form-control form-control-sm" name="team">
+                <select id="field-team" class="form-control form-control-sm" name="team">
                     <option value="">--Chọn team--</option>
                     @foreach(\Modules\Products\Enums\PlayerEnum::TEAM as $index => $value)
                         <option
@@ -187,7 +190,9 @@
     document.getElementById('birth_day_choose').addEventListener('change', function() {
         var birthDayChooseValue = this.value;
         var dateParts = birthDayChooseValue.split('-');
-        var formattedDate = dateParts[1] + '/' + dateParts[2] + '/' + dateParts[0];
-        document.getElementById('birth_day').value = formattedDate;
+        document.getElementById('birth_day').value = birthDayChooseValue
+            ? dateParts[2] + '/' + dateParts[1] + '/' + dateParts[0]
+            : '';
+        document.getElementById('birth_day_value').value = birthDayChooseValue;
     });
 </script>

@@ -5,6 +5,7 @@ namespace Modules\Products\Http\Controllers;
 use App\Http\Controllers\Controller;
 use Dinhthang\FileUploader\Services\FileUploaderService;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use Modules\Accounts\Models\Enums\AdminEnum;
 use Modules\Base\Http\Traits\FilterBuilderTrait;
 use Modules\Products\Http\Requests\MediaRequest;
@@ -63,21 +64,12 @@ class MediaController extends Controller
 
     public function store(MediaRequest $request)
     {
-        $data              = $request->except("_token", "rdo_option");
-
-        if ($request->has("image")) {
-            $data["image"] = FileUploaderService::getInstance()
-                                  ->setFolder("system")
-                                  ->uploadOnlyFile($request->image)
-                                  ->getUrlFileUpload()["data"];
-        }
-
-        $status = $this->mediaService->insert($data);
+        $status = $this->mediaService->insert($this->mediaData($request));
 
         if ($status) {
-            toastr()->success("Thêm mới thành công", "Thành công");
+            toastr()->success('Đã thêm nội dung thư viện.');
         } else {
-            toastr()->error("Thêm mới thất bại", "Thất bại");
+            toastr()->error('Không thể thêm nội dung thư viện. Vui lòng thử lại.');
         }
 
         if ($request->rdo_option == 1) {
@@ -89,23 +81,12 @@ class MediaController extends Controller
 
     public function update(MediaRequest $request)
     {
-        $data              = $request->except("_token", "rdo_option", "id");
-
-        $id = $request->id;
-
-        if ($request->has("image")) {
-            $data["image"] = FileUploaderService::getInstance()
-                                  ->setFolder("system")
-                                  ->uploadOnlyFile($request->image)
-                                  ->getUrlFileUpload()["data"];
-        }
-
-        $status = $this->mediaService->updateByID($id, $data);
+        $status = $this->mediaService->updateByID($request->id, $this->mediaData($request));
 
         if ($status) {
-            toastr()->success("Cập nhật thành công", "Thành công");
+            toastr()->success('Đã cập nhật nội dung thư viện.');
         } else {
-            toastr()->error("Cập nhật thất bại", "Thất bại");
+            toastr()->error('Không thể cập nhật nội dung thư viện. Vui lòng thử lại.');
         }
 
         if ($request->rdo_option == 1) {
@@ -113,6 +94,27 @@ class MediaController extends Controller
         }
 
         return redirect()->back();
+    }
+
+    private function mediaData(MediaRequest $request): array
+    {
+        $data = $request->validated();
+        unset($data['image']);
+
+        if ($request->hasFile('image')) {
+            $path = FileUploaderService::getInstance()
+                ->setFolder('system')
+                ->uploadOnlyFile($request->file('image'))
+                ->getUrlFileUpload()['data'];
+
+            if (!$path) {
+                throw ValidationException::withMessages(['image' => 'Không lưu được ảnh video. Vui lòng thử lại.']);
+            }
+
+            $data['image'] = $path;
+        }
+
+        return $data;
     }
 
     public function delete(Request $request)
@@ -128,9 +130,9 @@ class MediaController extends Controller
         $status = $this->mediaService->deleteByID($id);
 
         if ($status) {
-            toastr()->success("Xóa thành công", "Thành công");
+            toastr()->success('Đã xóa nội dung thư viện.');
         } else {
-            toastr()->error("Xóa thất bại", "Thất bại");
+            toastr()->error('Không thể xóa nội dung thư viện. Vui lòng thử lại.');
         }
 
         return redirect()->back();

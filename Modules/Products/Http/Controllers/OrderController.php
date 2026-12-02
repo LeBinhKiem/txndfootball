@@ -62,7 +62,7 @@ class OrderController extends Controller
             "updated_at" => now()->toDateTimeString(),
         ]);
 
-        Toastr::success("Cập nhật trạng thái thành công", "Thành công");
+        Toastr::success("Đã cập nhật trạng thái đơn hàng #{$id}.");
 
         return \redirect()->back();
     }

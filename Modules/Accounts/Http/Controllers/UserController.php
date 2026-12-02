@@ -57,11 +57,10 @@ class UserController extends Controller
 
         if ($reponse) {
             $this->userService->updateByID($id, ["status" => UserEnum::STATUS_UN_ACTIVE]);
-        }else{
-            toastr()->success("Khóa tài khoản thất bại", "Thất bại");
+            toastr()->success('Đã khóa tài khoản người dùng.');
+        } else {
+            toastr()->error('Không thể khóa tài khoản. Vui lòng thử lại.');
         }
-
-        toastr()->success("Khóa tài khoản thành công", "Thành công");
 
         return redirect()->back();
     }
@@ -71,7 +70,7 @@ class UserController extends Controller
         $id = $request->id;
         $this->userService->updateByID($id, ["status" => UserEnum::STATUS_ACTIVE]);
 
-        toastr()->success("Mở khóa tài khoản thành công", "Thành công");
+        toastr()->success('Đã mở khóa tài khoản người dùng.');
 
         return redirect()->back();
     }

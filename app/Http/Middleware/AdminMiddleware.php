@@ -12,10 +12,15 @@ class AdminMiddleware
     public function handle(Request $request, Closure $next)
     {
         $user = Auth::guard("admin")->user();
-        if (empty($user)){
-            toastr()->warning("Yêu cầu đăng nhập", "Thông báo");
-            return  redirect()->route("get.auth.login");
+        if (empty($user)) {
+            toastr()->warning('Vui lòng đăng nhập bằng tài khoản quản trị để tiếp tục.', 'Yêu cầu đăng nhập');
+            $response = redirect()->route("get.auth.login");
+        } else {
+            $response = $next($request);
         }
-        return $next($request);
+
+        $response->headers->set('X-Robots-Tag', 'noindex, nofollow');
+
+        return $response;
     }
 }

@@ -76,9 +76,9 @@ class CoachController extends Controller
         $status = $this->coachService->insert($data);
 
         if ($status) {
-            toastr()->success("Thêm mới thành công", "Thành công");
+            toastr()->success('Đã thêm huấn luyện viên.');
         } else {
-            toastr()->error("Thêm mới thất bại", "Thất bại");
+            toastr()->error('Không thể thêm huấn luyện viên. Vui lòng thử lại.');
         }
 
         if ($request->rdo_option == 1) {
@@ -105,9 +105,9 @@ class CoachController extends Controller
         $status = $this->coachService->updateByID($id, $data);
 
         if ($status) {
-            toastr()->success("Cập nhật thành công", "Thành công");
+            toastr()->success('Đã cập nhật huấn luyện viên.');
         } else {
-            toastr()->error("Cập nhật thất bại", "Thất bại");
+            toastr()->error('Không thể cập nhật huấn luyện viên. Vui lòng thử lại.');
         }
 
         if ($request->rdo_option == 1) {
@@ -130,9 +130,9 @@ class CoachController extends Controller
         $status = $this->coachService->deleteByID($id);
 
         if ($status) {
-            toastr()->success("Xóa thành công", "Thành công");
+            toastr()->success('Đã xóa huấn luyện viên.');
         } else {
-            toastr()->error("Xóa thất bại", "Thất bại");
+            toastr()->error('Không thể xóa huấn luyện viên. Vui lòng thử lại.');
         }
 
         return redirect()->back();

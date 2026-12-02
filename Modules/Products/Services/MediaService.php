@@ -2,12 +2,12 @@
 
 namespace Modules\Products\Services;
 
-use Modules\Base\Http\Services\BaseService;
 use Modules\Products\Models\Media;
 
-class MediaService extends BaseService
+class MediaService extends PublishedContentService
 {
     protected $modelName = "medias";
+    protected $contentModel = Media::class;
 
 
     public function getAllWith($filters = [], $orders = [], $relaytionShip = [])

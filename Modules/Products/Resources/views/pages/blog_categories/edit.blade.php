@@ -1,7 +1,4 @@
 @extends('base::layouts.master')
-@section("breadcrumb")
-    {!! \Diglactic\Breadcrumbs\Breadcrumbs::render("blog_categories::edit") !!}
-@endsection
 @section('content')
     @php
         $dataForm = [

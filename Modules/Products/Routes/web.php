@@ -1,4 +1,5 @@
 <?php
+use App\Support\SiteLocale;
 use Illuminate\Support\Facades\Route;
 Route::group([
     'middleware' => ["web", "admin"],
@@ -9,6 +10,7 @@ Route::group([
             Route::get('/', 'BlogController@index')->name("get.blog.index");
             Route::get('create', 'BlogController@create')->name("get.blog.create");
             Route::post('store', 'BlogController@store')->name("post.blog.store");
+            Route::get('view/{id}', 'BlogController@preview')->whereNumber('id')->middleware('site.locale')->name('get.blog.preview');
             Route::get('edit/{id}', 'BlogController@edit')->name("get.blog.edit");
             Route::post('update', 'BlogController@update')->name("post.blog.update");
             Route::post('delete', 'BlogController@delete')->name("post.blog.delete");
@@ -54,6 +56,14 @@ Route::group([
             Route::post('update', 'CoachController@update')->name("post.coaches.update");
             Route::post('delete', 'CoachController@delete')->name("post.coaches.delete");
         });
+        Route::prefix('banners')->group(function () {
+            Route::get('/', 'BannerController@index')->name('get.banners.index');
+            Route::get('create', 'BannerController@create')->name('get.banners.create');
+            Route::post('/', 'BannerController@store')->name('post.banners.store');
+            Route::get('{banner}/edit', 'BannerController@edit')->name('get.banners.edit');
+            Route::put('{banner}', 'BannerController@update')->name('put.banners.update');
+            Route::delete('{banner}', 'BannerController@destroy')->name('delete.banners.destroy');
+        });
         Route::prefix('medias')->group(function () {
             Route::get('/', 'MediaController@index')->name("get.medias.index");
             Route::get('create', 'MediaController@create')->name("get.medias.create");
@@ -73,7 +83,10 @@ Route::group([
         });
 });
 
-Route::prefix('blog')->group(function () {
-    Route::get('/', 'BlogController@search')->name("get.blog.search");
-    Route::get('detail/{slug}.html', 'BlogController@detail')->name("get.blog.detail");
+SiteLocale::routes(function () {
+    Route::prefix('blog')->group(function () {
+        Route::get('/', 'BlogController@search')->name("get.blog.search");
+        Route::get('detail', static fn () => redirect()->route('get.blog.search', [], 301));
+        Route::get('detail/{slug}.html', 'BlogController@detail')->name("get.blog.detail");
+    });
 });

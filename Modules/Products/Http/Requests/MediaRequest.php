@@ -2,32 +2,27 @@
 
 namespace Modules\Products\Http\Requests;
 
+use App\Support\YouTubeVideo;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Http\Request;
 
 class MediaRequest extends FormRequest
 {
-    public function rules(Request $request)
+    public function rules(): array
     {
-        $rules = [
-            'title'      => 'required|max:255',
-            'youtube'   => 'required',
-            'image'   => 'required',
+        return [
+            'title' => 'required|string|max:255',
+            'youtube' => 'required|string',
+            'image' => [$this->routeIs('post.medias.store') ? 'required' : 'nullable', 'file'],
         ];
-
-        if (empty($request->id)) {
-            $rules["image"] = "required";
-        }
-
-        return $rules;
     }
 
     public function messages(): array
     {
         return [
-            'title.required'      => 'Yêu cầu nhập dữ liệu',
-            'youtube.required'   => 'Yêu cầu nhập dữ liệu',
-            'image.required'    => 'Yêu cầu nhập dữ liệu',
+            'title.required' => 'Yêu cầu nhập dữ liệu',
+            'youtube.*' => 'Vui lòng nhập đường dẫn hoặc mã nhúng video YouTube hợp lệ.',
+            'image.required' => 'Vui lòng chọn ảnh cho video.',
+            'image.file' => 'Vui lòng chọn tệp ảnh hợp lệ.',
         ];
     }
 
@@ -36,10 +31,14 @@ class MediaRequest extends FormRequest
         return true;
     }
 
-    protected function prepareForValidation(): void
+    public function validationData(): array
     {
-//        $this->merge([
-//            'slug' => Str::slug($this->title),
-//        ]);
+        $data = parent::validationData();
+
+        if (is_string($data['youtube'] ?? null)) {
+            $data['youtube'] = YouTubeVideo::embedUrl($data['youtube']);
+        }
+
+        return $data;
     }
 }

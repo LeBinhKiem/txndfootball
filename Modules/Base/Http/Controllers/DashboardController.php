@@ -14,11 +14,11 @@ class DashboardController extends Controller
         $year  = $request->year ?? now()->year;
 
         if ($month > 12 || $month < 1) {
-            toastr()->error("Tháng phải lớn hơn 0 vầ nhỏ hơn 12");
+            toastr()->error('Vui lòng chọn tháng từ 1 đến 12.');
             return redirect()->back();
         }
         if ($year > now()->year || $year < 1) {
-            toastr()->error("Năm phải lớn hơn 0 vầ nhỏ hơn năm hiện tại");
+            toastr()->error('Vui lòng chọn năm từ 1 đến năm hiện tại.');
             return redirect()->back();
         }
 

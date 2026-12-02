@@ -13,6 +13,7 @@ use Modules\Auth\Http\Requests\RegisterRequest;
 use Modules\Auth\Services\AuthService;
 use Modules\Base\Libs\SeoToolLib;
 use Modules\Auth\Http\Requests\LoginUserRequest;
+use Modules\Products\Models\BLogs;
 class AuthUserController extends Controller
 {
     private $authService;
@@ -22,25 +23,37 @@ class AuthUserController extends Controller
         $this->authService = $authService;
     }
 
-    public function vLogin()
+    public function vLogin(Request $request)
     {
-        return view('auth::user.login');
+        return view('auth::user.login', ['articleSlug' => $this->loginArticleSlug($request)]);
     }
     public function pLogin(LoginUserRequest $request)
     {
-        $data       = $request->except("remember","_token");
         $remember   = $request->has("remember");
 
-        $statusLogin = Auth::guard("user")->attempt($data, $remember);
+        $statusLogin = Auth::guard("user")->attempt($request->validated(), $remember);
 
         if ($statusLogin){
-            toastr()->success("Đăng nhập thành công","Thông báo");
+            toastr()->success(site_t('Đăng nhập thành công'),site_t('Thông báo'));
+
+            $article = $this->loginArticleSlug($request);
+            $slug = $article !== null ? BLogs::published()->where('slug', $article)->value('slug') : null;
+            if ($slug !== null) {
+                return redirect(route('get.blog.detail', $slug) . '#comments');
+            }
 
             return redirect()->route("get.sell.index");
         }
-        toastr()->error("Tên tài khoản họăc mật khẩu không chính xác","Đăng nhập thất bại");
+        toastr()->error(site_t('Tên tài khoản hoặc mật khẩu không chính xác.'), site_t('Đăng nhập thất bại'));
 
-        return redirect()->back()->withInput();
+        return redirect()->back()->withInput($request->only('name', 'remember'));
+    }
+
+    private function loginArticleSlug(Request $request): ?string
+    {
+        $slug = $request->query('article');
+
+        return is_string($slug) && mb_strlen($slug) <= 255 && $slug !== '' ? $slug : null;
     }
     public function vRegister()
     {
@@ -52,11 +65,11 @@ class AuthUserController extends Controller
         $reponse = $this->authService->register($request);
 
         if ($reponse) {
-            toastr()->success("Đăng ký tài khoản thành công","Thông báo");
+            toastr()->success(site_t('Đăng ký tài khoản thành công'),site_t('Thông báo'));
 
             return redirect()->route("get.auth_user.login");
         }
-        toastr()->error("Đăng ký tài khoản thất bại","Thông báo");
+        toastr()->error(site_t('Đăng ký tài khoản thất bại'),site_t('Thông báo'));
 
         return redirect()->back()->withInput();
     }
@@ -73,7 +86,7 @@ class AuthUserController extends Controller
             ->first();
 
         if (!$user) {
-            toastr()->error("Tài khoản email chưa tồn tại trên hệ thống","Thất bại");
+            toastr()->error(site_t('Tài khoản email chưa tồn tại trên hệ thống'),site_t('Thất bại'));
             return redirect()->back()->withInput();
         }
 
@@ -86,7 +99,7 @@ class AuthUserController extends Controller
 
         if ($reponse){
             $emailData = [
-                'nameMail' => "Lấy lại mật khẩu",
+                'nameMail' => site_t('Lấy lại mật khẩu'),
                 'name' => $user->full_name,
                 'password' => $newPassword,
                 'account' => $user->name,
@@ -95,7 +108,7 @@ class AuthUserController extends Controller
             Mail::to($email)->send(new EmailForgetPassword($emailData));
         }
 
-        toastr()->success("Mật khẩu mới đã được gửi tới email: ". $email, "Thành công");
+        toastr()->success(site_t('Mật khẩu mới đã được gửi tới email:'). $email, site_t('Thành công'));
 
         return view('auth::user.forget_password');
     }

@@ -59,5 +59,13 @@ class RouteServiceProvider extends ServiceProvider
         RateLimiter::for('api', function (Request $request) {
             return Limit::perMinute(60)->by(optional($request->user())->id ?: $request->ip());
         });
+
+        RateLimiter::for('article-comments', function (Request $request) {
+            if ($request->routeIs('admin.comments.*')) {
+                return Limit::perMinute(5)->by('admin:' . get_admin_id());
+            }
+
+            return Limit::perMinute(5)->by(get_user_id() ?: $request->ip());
+        });
     }
 }

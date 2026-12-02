@@ -57,9 +57,9 @@ class InfoController extends Controller
         }
 
         if ($status) {
-            toastr()->success("Cập nhật thành công", "Thành công");
+            toastr()->success('Đã cập nhật thông tin câu lạc bộ.');
         } else {
-            toastr()->error("Cập nhật thất bại", "Thất bại");
+            toastr()->error('Không thể cập nhật thông tin câu lạc bộ. Vui lòng thử lại.');
         }
 
         if ($request->rdo_option == 1) {

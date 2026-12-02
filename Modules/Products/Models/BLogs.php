@@ -2,6 +2,7 @@
 
 namespace Modules\Products\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Modules\Accounts\Models\Admins;
 use Modules\Products\Models\BlogCategories;
@@ -9,6 +10,11 @@ use Modules\Products\Models\BlogCategories;
 class BLogs extends Model
 {
     protected $table = "blogs";
+
+    public function scopePublished(Builder $query): Builder
+    {
+        return $query->where('status', 1);
+    }
 
     public function blogCategory()
     {

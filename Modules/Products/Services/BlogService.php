@@ -4,13 +4,13 @@ namespace Modules\Products\Services;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Modules\Base\Http\Services\BaseService;
 use Modules\Products\Enums\BlogCategoriesEnum;
 use Modules\Products\Models\BLogs;
 
-class BlogService extends BaseService
+class BlogService extends PublishedContentService
 {
     protected $modelName = "blogs";
+    protected $contentModel = BLogs::class;
 
     public function getDataIndex($filters = [], $orders = [])
     {

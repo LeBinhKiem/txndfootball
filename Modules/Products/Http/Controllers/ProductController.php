@@ -86,9 +86,9 @@ class ProductController extends Controller
         $status = $this->productService->insert($data);
 
         if ($status) {
-            toastr()->success("Thêm mới thành công", "Thành công");
+            toastr()->success('Đã thêm sản phẩm.');
         } else {
-            toastr()->error("Thêm mới thất bại", "Thất bại");
+            toastr()->error('Không thể thêm sản phẩm. Vui lòng thử lại.');
         }
 
         if ($request->rdo_option == 1) {
@@ -113,9 +113,9 @@ class ProductController extends Controller
         $status = $this->productService->updateByID($id, $data);
 
         if ($status) {
-            toastr()->success("Cập nhật thành công", "Thành công");
+            toastr()->success('Đã cập nhật sản phẩm.');
         } else {
-            toastr()->error("Cập nhật thất bại", "Thất bại");
+            toastr()->error('Không thể cập nhật sản phẩm. Vui lòng thử lại.');
         }
 
         if ($request->rdo_option == 1) {
@@ -138,9 +138,9 @@ class ProductController extends Controller
         $status = $this->productService->deleteByID($id);
 
         if ($status) {
-            toastr()->success("Xóa thành công", "Thành công");
+            toastr()->success('Đã xóa sản phẩm.');
         } else {
-            toastr()->error("Xóa thất bại", "Thất bại");
+            toastr()->error('Không thể xóa sản phẩm. Vui lòng thử lại.');
         }
 
         return redirect()->back();

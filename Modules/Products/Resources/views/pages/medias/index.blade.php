@@ -1,41 +1,34 @@
 @extends('base::layouts.master')
-@section("breadcrumb")
-    {{--    {!! \Diglactic\Breadcrumbs\Breadcrumbs::render("books") !!}--}}
+@section('page_actions')
+    <a href="{{ route('get.medias.create') }}" class="btn btn-primary">
+        <i class="fa-solid fa-plus" aria-hidden="true"></i> Thêm video
+    </a>
 @endsection
+
 @section('content')
-    <form method="get" class="form-inline">
-        <input type="text" value="{{ form_query("id",$query) }}" name="id" placeholder="Nhập ID"
-               class="form-control form-control-sm me-2">
-        <input type="text" value="{{ form_query("name",$query) }}" name="title" placeholder="Nhập tiêu đề"
-               class="form-control form-control-sm me-2">
-        {{--        <select class="form-control form-control-sm me-2" name="book_cate_id">--}}
-        {{--            <option value="">--Chọn danh mục--</option>--}}
-        {{--            @foreach($categories as $category)--}}
-        {{--                <option {{ selectedCompareValue($query["category_id"] ?? [], $category->id) }}--}}
-        {{--                        value="{{ $category->id }}"> {{ $category->name }}--}}
-        {{--                </option>--}}
-        {{--            @endforeach--}}
-        {{--        </select>--}}
-        <br>
-        <div class="">
-            <button type="submit" class="btn btn-success btn-md">
-                <i class="fa-solid fa-filter"></i>
-                Lọc
-            </button>
-            <a href="{{ route("get.medias.index") }}" class="btn btn-light ">Xóa lọc</a>
+    <form method="get" class="admin-filter" aria-label="Lọc danh sách">
+        <div class="admin-filter-field">
+            <label for="filter-id">ID</label>
+            <input type="text" class="form-control" id="filter-id" name="id" inputmode="numeric"
+                   value="{{ form_query("id", $query) }}" placeholder="Nhập ID">
+        </div>
+        <div class="admin-filter-field">
+            <label for="filter-title">Tiêu đề</label>
+            <input type="text" class="form-control" id="filter-title" name="title"
+                   value="{{ form_query("title", $query) }}" placeholder="Nhập tiêu đề">
+        </div>
+        <div class="admin-filter-actions">
+            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-filter" aria-hidden="true"></i> Lọc</button>
+            <a href="{{ route('get.medias.index') }}" class="btn btn-light">Xóa lọc</a>
         </div>
     </form>
-    <br>
-    <a href="{{ route("get.medias.create") }}" class="btn btn-primary float-end mb-3">
-        <i class="fa-solid fa-plus"></i>
-        Thêm mới
-    </a>
-    <div class="">
-        <table class="table" style="table-layout: fixed; width: 100%;">
-            <thead class="table-light sticky-top top-0">
+
+    <div class="admin-table-wrap" tabindex="0" role="region" aria-labelledby="page-title">
+        <table class="table">
+            <thead>
             <tr>
                 <th scope="col" width="5%">ID</th>
-                <th scope="col" width="5%" class="text-center">#</th>
+                <th scope="col" class="text-center"><span class="visually-hidden">Thao tác</span></th>
                 <th scope="col" width="30%">Tiêu đề</th>
                 <th scope="col" width="20%">Hình ảnh</th>
                 <th scope="col" width="25%">Youtube</th>
@@ -49,8 +42,9 @@
                         <th scope="row">{{ $item->id }}</th>
                         <td class="text-center">
                             <div class="dropdown">
-                                <button class="btn btn-sm  btn-secondary dropdown-toggle" type="button"
-                                        data-bs-toggle="dropdown" aria-expanded="false">
+                                <button class="btn btn-secondary dropdown-toggle admin-row-action" type="button"
+                                        data-bs-toggle="dropdown" aria-expanded="false" aria-label="Thao tác cho mục số {{ $item->id }}">
+                                    <i class="fa-solid fa-ellipsis" aria-hidden="true"></i>
                                 </button>
                                 <ul class="dropdown-menu">
                                     <li>
@@ -64,7 +58,7 @@
                                             @csrf
                                             <input type="hidden" name="id" value="{{ $item->id }}">
                                             <button type="submit"
-                                                    onclick="return confirm('Bạn chắc chắn muốn xóa?')"
+                                                    data-confirm="Bạn có muốn xóa nội dung media này?" data-confirm-action="Xóa nội dung media"
                                                     class="dropdown-item">
                                                 <i class="fa-solid fa-trash-can"></i>
                                                 <span>Xóa</span>
@@ -80,7 +74,7 @@
 
                         <td>
                             <div class="image image-lg rounded-circle mt-2 me-2">
-                                <img alt="Image placeholder" style="width: 150px; height: 100px"
+                                <img alt="" loading="lazy" decoding="async" style="width: 150px; height: 100px"
                                      onerror="this.onerror=null;this.src='{{ asset("images/image-default.jpg") }}';"
                                      src="{{ render_url_upload($item->image) }}">
                             </div>
@@ -99,7 +93,7 @@
                 @endforeach
             @else
                 <tr>
-                    <td colspan="7">Không có dữ liệu</td>
+                    <td colspan="7" class="admin-empty">Không tìm thấy dữ liệu.</td>
                 </tr>
             @endif
             </tbody>

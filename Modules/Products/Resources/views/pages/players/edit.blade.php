@@ -1,7 +1,4 @@
 @extends('base::layouts.master')
-@section("breadcrumb")
-
-@endsection
 @section('content')
     @php
         $dataForm = [

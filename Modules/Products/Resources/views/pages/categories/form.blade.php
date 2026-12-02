@@ -1,4 +1,4 @@
-<form method="post" action="{{ $action }}" enctype="multipart/form-data">
+<form class="admin-edit-form" method="post" action="{{ $action }}" enctype="multipart/form-data">
     @csrf
     @if($type != "create")
         <input type="hidden" name="id" value="{{ $item->id }}">
@@ -7,10 +7,10 @@
     <div class="form-group {{ has_error($errors,"name") }}">
         <div class="row">
             <div class="col-lg-2 col-sm-12">
-                <b class="form-text mb-2">Tên danh mục <span class="text-danger">*</span></b>
+                <label class="form-text mb-2" for="field-name">Tên danh mục <span class="text-danger">*</span></label>
             </div>
             <div class="col-lg-10 col-sm-12">
-                <input class="form-control form-control-sm" name="name" type="text" placeholder="Tên danh mục"
+                <input id="field-name" class="form-control form-control-sm" name="name" type="text" placeholder="Tên danh mục"
                        value="{{ old_input("name",$item ?? []) }}">
                 {!! get_error($errors,"name") !!}
             </div>
@@ -19,10 +19,10 @@
     <div class="form-group {{ has_error($errors,"status") }}">
         <div class="row">
             <div class="col-lg-2 col-sm-12">
-                <b class="form-text mb-2">Trạng thái <span class="text-danger">*</span></b>
+                <label class="form-text mb-2" for="field-status">Trạng thái <span class="text-danger">*</span></label>
             </div>
             <div class="col-lg-10 col-sm-12">
-                <select class="form-control form-control-sm" name="status">
+                <select id="field-status" class="form-control form-control-sm" name="status">
                     <option value="">--Chọn trạng thái--</option>
                     @foreach(\Modules\Products\Enums\CategoriesEnum::ARR_STATUS as $index => $value)
                         <option

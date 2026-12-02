@@ -91,22 +91,18 @@ var AdminSetting = {
           data: form.serialize(),
           dataType: 'json',
           success: function success(data) {
-            console.log(data.status);
             if (data.status) {
-              toastr.success(data.message, data.title);
-              setTimeout(function () {
-                window.location = data.data["urlReload"];
-              }, 2000);
+              window.location.assign(data.data.urlReload);
             } else {
-              toastr.error(data.message, data.title);
+              window.siteNotifications.show('error', data.message, data.title);
             }
           },
-          error: function error(data) {
-            console.log(data);
+          error: function error(response) {
+            showAdminSaveError(response);
           }
         });
       } else {
-        toastr.warning("Yêu cầu nhập đủ thông tin", "Cảnh báo");
+        window.siteNotifications.show('warning', 'Vui lòng kiểm tra các trường được đánh dấu.');
       }
     });
     $("#form-change-password").submit(function (e) {
@@ -120,24 +116,28 @@ var AdminSetting = {
           dataType: 'json',
           success: function success(data) {
             if (data.status) {
-              toastr.success(data.message, data.title);
-              setTimeout(function () {
-                window.location = data.data["urlReload"];
-              }, 2000);
+              window.location.assign(data.data.urlReload);
             } else {
-              toastr.error(data.message, data.title);
+              window.siteNotifications.show('error', data.message, data.title);
             }
           },
-          error: function error(data) {
-            console.log(data);
+          error: function error(response) {
+            showAdminSaveError(response);
           }
         });
       } else {
-        toastr.warning("Yêu cầu nhập đủ thông tin", "Cảnh báo");
+        window.siteNotifications.show('warning', 'Vui lòng kiểm tra các trường được đánh dấu.');
       }
     });
   }
 };
+function showAdminSaveError(response) {
+  var message = response.status === 419
+    ? 'Phiên làm việc đã hết hạn. Vui lòng tải lại trang.'
+    : 'Không thể lưu thay đổi. Vui lòng kiểm tra thông tin và thử lại.';
+  window.siteNotifications.show('error', message);
+}
+
 $(function () {
   $.ajaxSetup({
     headers: {

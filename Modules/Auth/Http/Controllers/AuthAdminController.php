@@ -35,16 +35,16 @@ class AuthAdminController extends Controller
                 return redirect()->route("get.auth.login");
             }
             
-            toastr()->success("Đăng nhập thành công","Thông báo");
+            toastr()->success("Đăng nhập thành công", "Thông báo");
             return redirect()->route("get.home.index");
         }
-        toastr()->error("Tên tài khoản họăc mật khẩu không chính xác","Đăng nhập thất bại");
+        toastr()->error("Email hoặc mật khẩu không chính xác", "Đăng nhập thất bại");
 
         return redirect()->back()->withInput();
     }
     public function vRegister()
     {
-        return view('auth::admin.register');
+        return redirect()->route('get.auth.login');
     }
 
     public function logOut(){
@@ -67,7 +67,7 @@ class AuthAdminController extends Controller
             ->first();
 
         if (!$admin) {
-            toastr()->error("Tài khoản email chưa tồn tại trên hệ thống","Thất bại");
+            toastr()->error("Email này chưa tồn tại trên hệ thống", "Khôi phục thất bại");
             return redirect()->back()->withInput();
         }
 
@@ -89,7 +89,7 @@ class AuthAdminController extends Controller
             Mail::to($email)->send(new EmailForgetPassword($emailData));
         }
 
-        toastr()->success("Mật khẩu mới đã được gửi tới email: ". $email, "Thành công");
+        toastr()->success("Mật khẩu mới đã được gửi tới email: " . $email, "Khôi phục thành công");
 
         return view('auth::admin.forget_password');
     }

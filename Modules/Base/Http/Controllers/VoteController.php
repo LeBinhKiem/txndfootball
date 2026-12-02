@@ -7,154 +7,105 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Modules\Base\Http\Requests\VoteRequest;
 use Modules\Base\Models\Votes;
+use Modules\Products\Enums\ProductEnum;
+use Modules\Products\Models\Orders;
+use Modules\Products\Models\Products;
 
 class VoteController extends Controller
 {
-
-    protected static $instance = null;
-
-    public static function getInstance()
-    {
-        if (self::$instance == null) {
-            self::$instance = new VoteController();
-        }
-
-        return self::$instance;
-    }
-
-    private function __getVoteDefault()
-    {
-        return [
-            5 => [
-                "percent"   => 0,
-                "count"     => 0
-            ],
-            4 => [
-                "percent"   => 0,
-                "count"     => 0
-            ],
-            3 => [
-                "percent"   => 0,
-                "count"     => 0
-            ],
-            2 => [
-                "percent"   => 0,
-                "count"     => 0
-            ],
-            1 => [
-                "percent"   => 0,
-                "count"     => 0
-            ],
-        ];
-    }
-
     public function vote(VoteRequest $request)
     {
-        $data = $request->except("_token");
-        $data["user_id"]    = get_user_id();
-        $data["created_at"]  = now()->toDateTimeString();
-        $data["updated_at"] = now()->toDateTimeString();
+        $data = $request->validated();
+        $userId = (int) get_user_id();
+        $productId = (int) $data['model_id'];
 
-        $checkVote = DB::table("votes")
-            ->where("model", $data["model"])
-            ->where("model_id", $data["model_id"])
-            ->where("user_id", $data["user_id"])
-            ->first();
+        $created = DB::transaction(function () use ($data, $userId, $productId) {
+            $product = Products::where('status', ProductEnum::STATUS_ACTIVE)
+                ->lockForUpdate()->findOrFail($productId);
+            abort_unless(Orders::hasSuccessfulPurchase($userId, $productId), 403,
+                site_t('Bạn chỉ có thể đánh giá sản phẩm đã mua trong đơn hàng có trạng thái Thành công.'));
 
-        if ($checkVote) {
-            toastr()->warning("Bạn đã bình luận vào trang này!", "Thất bại");
-            return redirect()->back();
-        }
+            if (DB::table('votes')->where('model', $data['model'])->where('model_id', $productId)
+                ->where('user_id', $userId)->exists()) {
+                return false;
+            }
 
-        $reponse = DB::table("votes")->insert($data);
+            DB::table('votes')->insert($data + [
+                'user_id' => $userId,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+            $this->updateProductRating($product->id);
 
-        if ($reponse) {
-            $this->__updateVoteForModel($data["model"], $data["model_id"]);
-            toastr()->success("Đánh giá thành công", "Thành công");
+            return true;
+        });
+
+        if ($created) {
+            toastr()->success(site_t('Đánh giá thành công'), site_t('Thành công'));
         } else {
-            toastr()->success("Đánh giá thất bại", "Thất bại");
+            toastr()->warning(site_t('Bạn đã đánh giá sản phẩm này.'), site_t('Cảnh báo'));
         }
 
-        return redirect()->back();
+        return redirect(route('get.sell.detail', $productId) . '#reviews');
     }
 
-    public function getDataVote($model, $modelID, $pageCurrent = 1)
+    public function getDataVote($model, $modelId): array
     {
-        $userID = get_user_id();
+        $reviews = Votes::where('model', $model)->where('model_id', $modelId);
+        $userId = get_user_id();
+        $current = $userId ? (clone $reviews)->with('user')->where('user_id', $userId)->first() : null;
 
-        $voteCurrentUser = Votes::with("user")
-            ->where("model", $model)
-            ->where("model_id", $modelID)
-            ->where("user_id", $userID)
-            ->first();
+        $reviews->whereBetween('star', [1, 5]);
+        $counts = (clone $reviews)->selectRaw('star, count(*) as total')->groupBy('star')->pluck('total', 'star');
+        $total = (int) $counts->sum();
+        $average = $total
+            ? round($counts->map(static fn ($count, $stars) => $stars * $count)->sum() / $total, 1)
+            : null;
 
-        $voteList = Votes::with("user")
-            ->where("model", $model)
-            ->where("model_id", $modelID)
-            ->paginate(5, ["*"], "page", $pageCurrent);
-
-        $voteAll = DB::table("votes")
-            ->selectRaw("star, count(id) as count")
-            ->where("model", $model)
-            ->where("model_id", $modelID)
-            ->groupBy("star")
-            ->get();
-
-        $voteOverview = $this->__getVoteDefault();
-
-        $total = $voteList->total();
-
-        foreach ($voteAll as $vote) {
-            $voteOverview[$vote->star] = [
-                "percent" => ($vote->count / $total) * 100,
-                "count" => $vote->count
-            ];
-        }
-
-        $data = [
-            "current"   => $voteCurrentUser,
-            "list"      => $voteList,
-            "overview"  => $voteOverview,
-            "model"     => class_basename($model),
-            "model_id"  => $modelID,
+        return [
+            'current' => $current,
+            'list' => $reviews->with('user')->orderByDesc('id')->paginate(5)->fragment('reviews'),
+            'counts' => $counts,
+            'total' => $total,
+            'average' => $average,
+            'model' => $model,
+            'model_id' => $modelId,
         ];
-
-        return $data;
     }
 
     public function delete(Request $request)
     {
+        $data = $request->validate(VoteRequest::targetRules());
         $userId = get_user_id();
-        $model = $request->model;
-        $modelID = $request->model_id;
+        $productId = (int) $data['model_id'];
 
-        $reponse = DB::table("votes")
-            ->where("model", $model)
-            ->where("model_id", $modelID)
-            ->where("user_id", $userId)
-            ->delete();
+        $deleted = DB::transaction(function () use ($data, $userId, $productId) {
+            $product = Products::lockForUpdate()->findOrFail($productId);
+            $deleted = DB::table('votes')->where('model', $data['model'])->where('model_id', $productId)
+                ->where('user_id', $userId)->delete();
 
-        if ($reponse) {
-            $this->__updateVoteForModel($model, $modelID);
-            toastr()->success("Xóa đánh giá thành công", "Thành công");
+            if ($deleted) {
+                $this->updateProductRating($product->id);
+            }
+
+            return $deleted;
+        });
+
+        if ($deleted) {
+            toastr()->success(site_t('Xóa đánh giá thành công'), site_t('Thành công'));
         } else {
-            toastr()->success("Xóa đánh giá thất bại", "Thất bại");
+            toastr()->warning(site_t('Xóa đánh giá thất bại'), site_t('Thất bại'));
         }
 
-        return redirect()->back();
+        return redirect(route('get.sell.detail', $productId) . '#reviews');
     }
 
-    private function __updateVoteForModel($model, $modelID)
+    private function updateProductRating(int $productId): void
     {
-        $avgStar = DB::table("votes")
-            ->where("model", $model)
-            ->where("model_id", $modelID)
-            ->avg("star");
+        $average = DB::table('votes')->where('model', class_basename(Products::class))
+            ->where('model_id', $productId)->whereBetween('star', [1, 5])->avg('star');
 
-        $reponse = DB::table(strtolower($model))
-            ->where("id", $modelID)
-            ->update(["vote" => floor($avgStar)]);
-
-        return $reponse;
+        DB::table('products')->where('id', $productId)
+            ->update(['vote' => (int) floor($average ?? 0)]);
     }
 }

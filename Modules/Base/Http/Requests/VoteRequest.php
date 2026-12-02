@@ -3,19 +3,25 @@
 namespace Modules\Base\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Modules\Products\Models\Products;
 
 class VoteRequest extends FormRequest
 {
-    public function rules(Request $request)
+    public function rules(): array
     {
-        $rules = [
-            'star' => 'required|between:1,5',
-            'model_id' => 'required',
-            'model' => 'required',
+        return static::targetRules() + [
+            'star' => ['required', 'integer', 'between:1,5'],
+            'description' => ['nullable', 'string', 'max:2000'],
         ];
+    }
 
-        return $rules;
+    public static function targetRules(): array
+    {
+        return [
+            'model' => ['required', 'string', Rule::in([class_basename(Products::class)])],
+            'model_id' => ['required', 'integer', 'min:1'],
+        ];
     }
 
     public function authorize(): bool

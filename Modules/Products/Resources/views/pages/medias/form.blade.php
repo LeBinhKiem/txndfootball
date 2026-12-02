@@ -1,13 +1,13 @@
-<form method="post" action="{{ $action }}" enctype="multipart/form-data">
+<form class="admin-edit-form" method="post" action="{{ $action }}" enctype="multipart/form-data">
     @csrf
 
     <div class="form-group {{ has_error($errors,"title") }}">
         <div class="row">
             <div class="col-2">
-                <b class="form-text mb-2">Tiêu đề <span class="text-danger">*</span></b>
+                <label class="form-text mb-2" for="field-title">Tiêu đề <span class="text-danger">*</span></label>
             </div>
             <div class="col-10">
-                <input class="form-control form-control-sm" name="title" type="text" placeholder="Nhập tiêu đề"
+                <input id="field-title" class="form-control form-control-sm" name="title" type="text" placeholder="Nhập tiêu đề"
                        value="{{ old_input("title",$item ?? []) }}">
                 {!! get_error($errors,"title") !!}
             </div>
@@ -28,7 +28,7 @@
                        value="">
                        {!! get_error($errors,"image") !!}
                 <br>
-                <img id="img-preview" alt="your image" class=""
+                <img id="img-preview" alt="Xem trước ảnh" class=""
                      onerror="this.onerror=null;this.src='{{ asset("images/image-default.jpg") }}';"
                      src="{{ render_url_upload($item->image ?? "") }}" width="250" height="200">
 
@@ -42,11 +42,13 @@
     <div class="form-group {{ has_error($errors,"youtube") }}">
         <div class="row">
             <div class="col-2">
-                <b class="form-text mb-2">Link youtube <span class="text-danger">*</span></b>
+                <label class="form-text mb-2" for="field-youtube">Video YouTube <span class="text-danger">*</span></label>
             </div>
             <div class="col-10">
-                <input class="form-control form-control-sm" name="youtube" type="text" placeholder="Nhập link youtube"
-                       value="{{ old_input("youtube",$item ?? []) }}">
+                @php($youtubeInput = old_input('youtube', $item ?? []))
+                <textarea id="field-youtube" class="form-control form-control-sm" name="youtube" rows="3"
+                          aria-describedby="youtube-help">{{ is_string($youtubeInput) ? $youtubeInput : '' }}</textarea>
+                <small id="youtube-help" class="form-text">Trong YouTube, chọn Chia sẻ → Nhúng rồi dán toàn bộ mã. Bạn cũng có thể dán đường dẫn video.</small>
                 {!! get_error($errors,"youtube") !!}
             </div>
         </div>

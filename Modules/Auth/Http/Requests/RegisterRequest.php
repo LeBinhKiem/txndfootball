@@ -22,18 +22,18 @@ class RegisterRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'full_name.required' => 'Bạn phải nhập họ tên',
-            'name.required' => 'Bạn phải nhập tên tài khoản',
-            'name.not_regex' => 'Sai định dạng tên tài khoản! Ví dụ: namdinhfc',
-            'name.regex' => 'Sai định dạng tên tài khoản! Ví dụ: namdinhfc',
-            'name.unique' => 'Tên tài khoản đã tồn tại',
-            'name.min' => 'Tên tài khoản phải lớn hơn 10 kí tự',
-            'email.required' => 'Bạn phải nhập Email',
-            'email.email' => 'Yêu cầu nhập đúng định dạng @gmail.com, @email.com...',
-            'email.ends_with' => 'Yêu cầu nhập đúng định dạng @gmail.com, @email.com...',
-            'email.unique' => 'Email đã được sử dụng',
-            'password.required' => 'Bạn phải nhập mật khẩu',
-            'password.min' => 'Mật khẩu yêu cầu trên 8 kí tự',
+            'full_name.required' => site_t('Bạn phải nhập họ tên'),
+            'name.required' => site_t('Bạn phải nhập tên tài khoản'),
+            'name.not_regex' => site_t('Sai định dạng tên tài khoản! Ví dụ: namdinhfc'),
+            'name.regex' => site_t('Sai định dạng tên tài khoản! Ví dụ: namdinhfc'),
+            'name.unique' => site_t('Tên tài khoản đã tồn tại'),
+            'name.min' => site_t('Tên tài khoản phải lớn hơn 10 kí tự'),
+            'email.required' => site_t('Bạn phải nhập Email'),
+            'email.email' => site_t('Yêu cầu nhập đúng định dạng @gmail.com, @email.com...'),
+            'email.ends_with' => site_t('Yêu cầu nhập đúng định dạng @gmail.com, @email.com...'),
+            'email.unique' => site_t('Email đã được sử dụng'),
+            'password.required' => site_t('Bạn phải nhập mật khẩu'),
+            'password.min' => site_t('Mật khẩu yêu cầu trên 8 kí tự'),
         ];
     }
 

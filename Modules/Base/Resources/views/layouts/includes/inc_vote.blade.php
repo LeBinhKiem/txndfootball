@@ -1,183 +1,117 @@
-<link rel="stylesheet" href='{{ asset("vendor/base/css/vote.min.css") }}'>
-@if(empty($vote["current"]))
-    <div class="wrapper">
-        <div class="master col-lg-6 col-sm-12 col-ssm-12">
-            <h5>Xếp hạng sản phẩm</h5>
-            <small class="mb-3">Cho người khác biết về suy nghĩ của bạn?</small>
-            @if(get_user_id())
-                <form method="post" action="{{ route("post.vote.vote") }}">
+@php
+    $currentReview = $vote['current'];
+    $reviews = $vote['list']->getCollection();
+    if ($currentReview) {
+        $reviews = $reviews->reject(fn ($review) => $review->id === $currentReview->id)->prepend($currentReview);
+    }
+@endphp
+
+<div class="product-reviews {{ $vote['total'] ? 'product-reviews--rated' : '' }}">
+    @if($vote['total'])
+        <div class="product-score">
+            <p class="product-score__headline">
+                <i class="fa-solid fa-star" aria-hidden="true"></i>
+                <strong>{{ $formattedRating }}<span>/5</span></strong>
+            </p>
+            <p class="product-score__count">{{ $ratingLabel }}</p>
+            <ul class="product-score__distribution">
+                @foreach(range(5, 1) as $star)
+                    @php($count = $vote['counts']->get($star, 0))
+                    <li>
+                        <span aria-label="{{ site_t(':number sao', ['number' => $star]) }}">
+                            {{ $star }} <i class="fa-solid fa-star" aria-hidden="true"></i>
+                        </span>
+                        <progress value="{{ $count }}" max="{{ $vote['total'] }}" aria-hidden="true"></progress>
+                        <span>{{ $count }}</span>
+                    </li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
+    <div class="product-review-content">
+        @if(!$currentReview)
+            @if($canReview)
+                <form class="product-review-form" method="post" action="{{ route('post.vote.vote') }}">
                     @csrf
-                    <div class="rating-component">
-                        <div class="stars-box">
-                            <i class="star fa fa-star" title="1 sao" data-message="Kém" data-value="1"></i>
-                            <i class="star fa fa-star" title="2 sao" data-message="Quá tệ" data-value="2"></i>
-                            <i class="star fa fa-star" title="3 sao" data-message="Chất lượng trung bình"
-                               data-value="3"></i>
-                            <i class="star fa fa-star" title="4 sao" data-message="Tốt" data-value="4"></i>
-                            <i class="star fa fa-star" title="5 sao" data-message="Quá tốt" data-value="5"></i>
+                    <input type="hidden" name="model_id" value="{{ $vote['model_id'] }}">
+                    <input type="hidden" name="model" value="{{ $vote['model'] }}">
+                    <fieldset>
+                        <legend>{{ site_t('Chọn số sao') }}</legend>
+                        <div class="product-review-options">
+                            @foreach(range(1, 5) as $star)
+                                <label>
+                                    <input class="visually-hidden" type="radio" name="star" value="{{ $star }}"
+                                           aria-label="{{ site_t(':number sao', ['number' => $star]) }}"
+                                           @if((string) old('star') === (string) $star) checked @endif required>
+                                    <span aria-hidden="true">{{ $star }} <i class="fa-solid fa-star"></i></span>
+                                </label>
+                            @endforeach
                         </div>
-                        <div class="starrate" style="height: 0; margin-bottom: 10px;">
-                            <label>
-                                <input class="ratevalue" type="hidden" name="star" value=""/>
-                            </label>
-                        </div>
+                        {!! get_error($errors, 'star') !!}
+                    </fieldset>
+                    <div>
+                        <label for="product-review-text">{{ site_t('Nhập đánh giá (Không bắt buộc)') }}</label>
+                        <textarea id="product-review-text" name="description" rows="3" maxlength="2000">{{ old('description') }}</textarea>
+                        {!! get_error($errors, 'description') !!}
                     </div>
-                    <div class="feedback-tags hide">
-                        <div class="tags-box">
-                            <input type="text" class=" form-control p-3" name="description"
-                                   placeholder="Nhập đánh giá (Không bắt buộc)">
-                            <input type="hidden" name="model_id" value="{{ $model_id }}"/>
-                            <input type="hidden" name="model" value="{{ $model }}"/>
-                        </div>
-                    </div>
-                    <div class="button-box mt-3 mb-3">
-                        <button type="submit" class="done btn btn-warning">Đánh giá</button>
-                    </div>
+                    <button class="product-action" type="submit">{{ site_t('Gửi đánh giá') }}</button>
                 </form>
             @else
-                <a href="{{ route("get.auth_user.login") }}">
-                    Đăng nhập để có thể đánh giá
-                </a>
-            @endif
-        </div>
-    </div>
-@endif
-<div class="row flex-wrap-reverse">
-    <div class="col-lg-12">
-        @if(!empty($vote["current"]))
-            <p class="fw-bold fs-18px">Đánh giá của bạn</p>
-            <div class="bg-white p-3 shadow-sm mb-4 position-relative">
-                <div class="dropdown">
-                    <button class="btn btn-sm  btn-secondary dropdown-toggle" type="button"
-                            data-bs-toggle="dropdown" aria-expanded="false">
-                    </button>
-                    <ul class="dropdown-menu">
-                        <li>
-                            <form method="post" action="{{ route("post.vote.delete") }}">
-                                @csrf
-                                <input type="hidden" name="model_id" value="{{ $model_id }}">
-                                <input type="hidden" name="model" value="{{ $model }}">
-                                <button type="submit"
-                                        onclick="return confirm('Bạn chắc chắn muốn xóa?')"
-                                        class="dropdown-item">
-                                    <i class="fa-solid fa-trash-can me-2"></i>
-                                    <span>Xóa</span>
-                                </button>
-                            </form>
-                        </li>
-                    </ul>
-                </div>
-                <div class="row">
-                    <div class="col-3 d-flex  justify-content-center p-0" style="width: 20%">
-                        <img src="{{ render_url_upload($vote["current"]->user->logo) }}" class="avatar-lg"
-                             onerror="this.onerror=null;this.src='{{ asset("images/avatar-default.png") }}';"
-                             alt="">
-                    </div>
-                    <div class="col-9">
-                        <a href="
-                        " class="text-brown">
-                            <b>{{ $vote["current"]->user->full_name  }}</b>
-                        </a>
-                        <div>
-                    <span>
-                        @php
-                            $star = $vote["current"]->star;
-                            $starCount = 5;
-                        @endphp
-                        @for($i = 1; $i <= $starCount; $i++)
-                            <i class="fa fa-star {{ $i <= $star ? "active" : "text-secondary" }}"></i>
-                        @endfor
-                    </span> -
-                            <span class="fs-13px">{{ $vote["current"]->updated_at ?? "Đang cập nhật" }}</span>
-                        </div>
-                        @if(!empty($vote["current"]->description))
-                            <div class="collslap mt-2 d-block">
-                                <p class=" break-word mw-100 "
-                                   style="background:#f2f3f5;  padding: 9px 12px; border-radius: 18px;">
-                                    {!! $vote["current"]->description !!}
-                                </p>
-                            </div>
+                <div class="product-review-notice site-inline-notice" data-notice-type="info" data-nosnippet>
+                    <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+                    <div>
+                        <p>{{ site_t('Bạn chỉ có thể đánh giá sản phẩm đã mua trong đơn hàng có trạng thái Thành công.') }}</p>
+                        @if(get_user_id())
+                            <a href="{{ route('get.sell.order') }}">{{ site_t('Đơn hàng của tôi') }}</a>
+                        @else
+                            <a href="{{ route('get.auth_user.login') }}">{{ site_t('Đăng nhập để có thể đánh giá') }}</a>
                         @endif
                     </div>
                 </div>
-            </div>
+            @endif
         @endif
-        @if(count($vote["list"]) > 0)
-            <p class="fw-bold fs-18px">Tất cả đánh giá</p>
-            @foreach($vote["list"] as $item)
-                <div class="bg-white p-3 shadow-sm mb-2">
-                    <div class="row ">
-                        <div class="col-3 d-flex p-0 justify-content-center" style="width: 20%">
-                            <img src="{{ render_url_upload($item->user->logo) }}" class="avatar-lg"
-                                 onerror="this.onerror=null;this.src='{{ asset("images/avatar-default.png") }}';"
-                                 alt="">
-                        </div>
-                        <div class="col-9">
-                            <a href="
-                            " class="text-brown">
-                                <b>{{ $item->user->full_name  }}</b>
-                            </a>
-                            <div>
-                    <span>
-                        @php
-                            $star = $item->star;
-                            $starCount = 5;
-                        @endphp
-                        @for($i = 1; $i <= $starCount; $i++)
-                            <i class="fa fa-star {{ $i <= $star ? "active" : "text-secondary" }}"></i>
-                        @endfor
-                    </span> -
-                                <span class="fs-13px">{{ $item->updated_at ?? "Đang cập nhật" }}</span>
-                            </div>
-                            @if(!empty($item->description))
-                                <div class="collslap mt-2 d-block">
-                                    <p class=" break-word mw-100 "
-                                       style="background:#f2f3f5;  padding: 9px 12px; border-radius: 18px;">
-                                        {!! $item->description !!}
-                                    </p>
-                                </div>
+
+        @forelse($reviews as $review)
+            @php($isOwn = $currentReview && $review->id === $currentReview->id)
+            <article class="product-review">
+                <header>
+                    <div>
+                        <h3>{{ $isOwn ? site_t('Đánh giá của bạn') : (($review->user->full_name ?? '') ?: ($review->user->name ?? site_t('Khách hàng'))) }}</h3>
+                        <div class="product-review__meta">
+                            <span class="product-review__stars" aria-label="{{ site_t(':number sao', ['number' => $review->star]) }}">
+                                @foreach(range(1, 5) as $star)
+                                    <i class="fa-{{ $star <= $review->star ? 'solid' : 'regular' }} fa-star" aria-hidden="true"></i>
+                                @endforeach
+                            </span>
+                            @if($review->created_at)
+                                <time datetime="{{ $review->created_at->toDateString() }}">{{ $review->created_at->format(app()->getLocale() === 'en' ? 'j M Y' : 'd/m/Y') }}</time>
                             @endif
                         </div>
                     </div>
-                </div>
-            @endforeach
-            <div class="mt-2">
-                {!! \Modules\Base\Helpers\Classics\PaginateHelper::paginate($vote["list"], $query) !!}
-            </div>
+                    @if($isOwn)
+                        <form action="{{ route('post.vote.delete') }}" method="post"
+                              data-confirm="{{ site_t('Bạn có muốn xóa đánh giá này?') }}" data-confirm-action="{{ site_t('Xóa đánh giá') }}">
+                            @csrf
+                            <input type="hidden" name="model_id" value="{{ $vote['model_id'] }}">
+                            <input type="hidden" name="model" value="{{ $vote['model'] }}">
+                            <button type="submit" class="product-review__delete" aria-label="{{ site_t('Xóa đánh giá') }}">
+                                <i class="fa-regular fa-trash-can" aria-hidden="true"></i> {{ site_t('Xóa') }}
+                            </button>
+                        </form>
+                    @endif
+                </header>
+                @if(filled($review->description))
+                    <p>{{ $review->description }}</p>
+                @endif
+            </article>
+        @empty
+            @if(!$vote['total'])
+                <p class="product-review-empty">{{ site_t('Chưa có đánh giá cho sản phẩm này.') }}</p>
+            @endif
+        @endforelse
+        @if($vote['list']->hasPages())
+            {{ $vote['list']->links() }}
         @endif
     </div>
-    @if(count($vote["list"]) > 0)
-        <div class="col-lg-12 mb-4">
-            <div class="bg-white p-3 shadow-sm mb-2" style="margin-top: 39px">
-                <h3 class="fw-bold fs-18px">Đánh giá tổng quát</h3>
-                @php
-                    $starCount = 5;
-                @endphp
-                @for($i = 1; $i <= $starCount; $i++)
-                    <i class="fa fa-star {{ $i <= ($starVote ?? 0) ? "active" : "text-secondary" }}"></i>
-                @endfor
-                <div class="mb-3 fs-13px opacity-75">Dựa trên {{ $vote["list"]->total() }} đánh giá</div>
-                @foreach($vote["overview"] as $star => $overview)
-                    <div class="row mb-3">
-                        <div class="col-1 d-flex">
-                            <div class="w-10px">{{ $star }}</div>
-                            <i class="fa fa-star ms-1 active"></i>
-                        </div>
-                        <div class="col-11">
-                            <div class="progress">
-                                <div class="progress-bar progress-bar-striped" role="progressbar"
-                                     data-bs-toggle="tooltip" data-bs-placement="top"
-                                     title="{{ $overview["count"] }} đánh giá"
-                                     aria-label="Default striped example" style="width: {{ $overview["percent"] }}%"
-                                     aria-valuenow="10"
-                                     aria-valuemin="0" aria-valuemax="100"></div>
-                            </div>
-                        </div>
-                    </div>
-                @endforeach
-            </div>
-        </div>
-    @endif
 </div>
-
-

@@ -81,9 +81,9 @@ class BlogCattegoriesController extends Controller
         $reponse = $this->blogCateServ->insert($datas);
 
         if ($reponse) {
-            toastr()->success("Thêm mới thành công", "Thành công");
+            toastr()->success('Đã thêm danh mục bài viết.');
         } else {
-            toastr()->error("Thêm mới thất bại", "Thất bại");
+            toastr()->error('Không thể thêm danh mục bài viết. Vui lòng thử lại.');
         }
 
         if ($request->rdo_option == 1) {
@@ -101,9 +101,9 @@ class BlogCattegoriesController extends Controller
         $reponse = $this->blogCateServ->updateByID($id, $datas);
 
         if ($reponse) {
-            toastr()->success("Cập nhật thành công", "Thành công");
+            toastr()->success('Đã cập nhật danh mục bài viết.');
         } else {
-            toastr()->error("Cập nhật thất bại", "Thất bại");
+            toastr()->error('Không thể cập nhật danh mục bài viết. Vui lòng thử lại.');
         }
 
         if ($request->rdo_option == 1) {
